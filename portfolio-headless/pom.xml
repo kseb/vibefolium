@@ -16,7 +16,7 @@
 	<name>vibefolium backend</name>
 
 	<properties>
-		<spring-boot.version>3.5.16</spring-boot.version>
+		<spring-boot.version>4.2.0</spring-boot.version>
 		<mockito.version>5.17.0</mockito.version>
 		<jooq.version>3.19.35</jooq.version>
 		<testcontainers.version>1.21.4</testcontainers.version>

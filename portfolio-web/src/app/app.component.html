@@ -1,0 +1,607 @@
+<main class="page-shell">
+  <header appPageHeader class="page-header">
+    <h1>{{ 'Portfolio overview' | uiText }}</h1>
+
+    @if (currentDocument(); as document) {
+      <div class="document-context">
+        <label>
+          <span>{{ ('Document' | uiText) }}</span>
+          <select [value]="document.id" (change)="switchDocument($event)">
+            @for (option of documents(); track option.id) {
+              <option
+                [value]="option.id"
+                [disabled]="option.state === 'PASSWORD_REQUIRED' || option.state === 'LOAD_ERROR'"
+              >
+                {{ option.name }}
+              </option>
+            }
+          </select>
+        </label>
+        @if (overview(); as data) {
+          <div class="as-of">
+            <span class="status-dot" aria-hidden="true"></span>
+            {{ ('Loaded ·' | uiText) }} {{ formatDate(data.valuationDate) | uiText }}
+          </div>
+        }
+        <div class="persistence-controls">
+          @if (document.dirty) {
+            <span class="dirty-indicator" role="status">{{ ('● Unsaved changes' | uiText) }}</span>
+          } @else {
+            <span class="saved-indicator">{{ ('Saved on disk' | uiText) }}</span>
+          }
+          <div>
+            <button pButton
+              type="button"
+              class="save-button"
+              [disabled]="!document.dirty || persistenceState() !== 'idle'"
+              (click)="saveDocument()"
+            >
+              {{ persistenceState() === 'saving' ? ('Saving…' | uiText) : ('Save changes' | uiText) }}
+            </button>
+            <button pButton
+              type="button"
+              class="reload-button"
+              [disabled]="persistenceState() !== 'idle'"
+              (click)="reloadDocument()"
+            >
+              {{ persistenceState() === 'reloading' ? ('Reloading…' | uiText) : ('Reload from disk' | uiText) }}
+            </button>
+          </div>
+          <small>{{ ('Saving replaces the source file only after validation and keeps one' | uiText) }} <code>{{ ('.bak' | uiText) }}</code>  {{ ('backup.' | uiText) }}</small>
+        </div>
+      </div>
+    }
+    @if (isDatabase && overview(); as data) {
+      <div class="as-of">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>{{ 'Valuation date:' | uiText }} {{ formatDate(data.valuationDate) | uiText }}
+          @if (data.marketData) { · {{ marketDataLabel(data.marketData.status) | uiText }} }
+        </span>
+      </div>
+    }
+  </header>
+
+  @if (persistenceMessage()) {
+    <div class="persistence-notice success-notice" role="status">{{ persistenceMessage() | uiText }}</div>
+  }
+  @if (persistenceError()) {
+    <div class="persistence-notice error-notice" role="alert"><app-ui-error [message]="persistenceError()" /></div>
+  }
+  @if (overview()?.marketData; as marketData) {
+    @if (marketData.status !== 'FRESH') {
+      <details class="market-data-details">
+        <summary>{{ marketDataLabel(marketData.status) | uiText }} {{ ('· show price status' | uiText) }}</summary>
+        <ul>
+          @for (security of sortedPriceStatuses(marketData.securities); track security.securityId) {
+            <li>
+              <strong>
+                @if (isDatabase) {
+                  <a [routerLink]="['/workspaces', workspaceId, 'securities', security.securityId]"
+                    [queryParams]="{edit: true, returnTo: returnUrl}">{{ securityName(security) }}</a>
+                } @else { {{ securityName(security) }} }
+              </strong>
+              · {{ security.status }}
+              @if (security.priceDate) { {{ ('· price from' | uiText) }} {{ formatDate(security.priceDate) | uiText }} }
+              @if (security.provider) { · {{ security.provider }} }
+              @if (security.message) { · {{ security.message }} }
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  }
+
+  @if (historicalPricesRefreshing()) {
+    <p role="status">{{ ('Historical prices are updating in the background. The charts will refresh automatically.' | uiText) }}</p>
+  }
+
+  @if (state() === 'loading') {
+    <section appState class="state-panel" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <h2>{{ ('Loading portfolio' | uiText) }}</h2>
+      <p>{{ ('Reading the current overview from the backend…' | uiText) }}</p>
+    </section>
+  } @else if (state() === 'error') {
+    <section appState class="state-panel error-panel" role="alert">
+      <h2>{{ errorTitle() | uiText }}</h2>
+      <p>{{ errorMessage() | uiText }}</p>
+      <div appActions class="error-actions">
+        <a routerLink="/">{{ ('Choose a document' | uiText) }}</a>
+        <button pButton type="button" (click)="load()">{{ ('Try again' | uiText) }}</button>
+      </div>
+    </section>
+  } @else if (overview(); as data) {
+    @if (isDatabase && !data.accounts.length && !data.portfolios.length) {
+      <section class="overview-start" aria-labelledby="overview-start-title">
+        <h2 id="overview-start-title">{{ 'Get your portfolio started' | uiText }}</h2>
+        <p>{{ 'Set up an account for manual bookings, or import transactions from a file.' | uiText }}</p>
+        <div class="overview-actions" appActions>
+          <a pButton [routerLink]="['/workspaces', workspaceId]">
+            <i class="pi pi-plus" aria-hidden="true"></i>{{ 'Set up accounts' | uiText }}
+          </a>
+        </div>
+      </section>
+    }
+    <section class="summary-grid" [attr.aria-label]="('Portfolio summary' | uiText)">
+      <article appMetric class="summary-card primary">
+        <span>{{ ('Total portfolio value' | uiText) }}</span>
+        <strong>{{ formatMoney(data.totalCurrentValue) | uiText }}</strong>
+        <small>{{ ('Base currency ·' | uiText) }} {{ data.baseCurrency }}</small>
+      </article>
+      <article appMetric class="summary-card">
+        <span>{{ ('Total cash' | uiText) }}</span>
+        <strong>{{ formatMoney(data.totalCashValue) | uiText }}</strong>
+        <small>{{ ('Across' | uiText) }} {{ data.accounts.length }} {{ ('accounts' | uiText) }}</small>
+      </article>
+      <article appMetric class="summary-card">
+        <span>{{ ('Invested value' | uiText) }}</span>
+        <strong>{{ formatMoney(data.totalSecuritiesValue) | uiText }}</strong>
+        <small>{{ ('Across' | uiText) }} {{ data.portfolios.length }} {{ ('portfolios' | uiText) }}</small>
+      </article>
+    </section>
+
+    <section class="content-section performance-section">
+      <div class="section-heading performance-heading">
+        <div>
+          <p class="section-kicker">{{ ('Historical returns' | uiText) }}</p>
+          <h2>{{ ('Performance' | uiText) }}</h2>
+          <p class="performance-context">{{ performanceContextLabel() }}</p>
+        </div>
+        <div class="period-controls" [attr.aria-label]="('Reporting period' | uiText)">
+          @for (period of periodOptions; track period) {
+            <button pButton
+              type="button"
+              [class.active]="selectedRange() === null && selectedPeriod() === period"
+              [attr.aria-pressed]="selectedRange() === null && selectedPeriod() === period"
+              (click)="selectPeriod(period)"
+            >
+              {{ period | uiText }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (isDatabase && data.portfolios.length) {
+        <label class="performance-scope">
+          <span>{{ 'Performance scope' | uiText }}</span>
+          <select #scope (change)="selectPortfolio(scope.value || null)">
+            <option value="" [selected]="selectedPortfolioId() === null">{{ 'Entire portfolio' | uiText }}</option>
+            @for (portfolio of data.portfolios; track portfolio.id) {
+              <option [value]="portfolio.id" [selected]="selectedPortfolioId() === portfolio.id">{{ portfolio.name }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      <form class="custom-period" novalidate (submit)="submitRange($event)">
+        <label>
+          <span>{{ 'Start date' | uiText }}</span>
+          <input pInputText type="date" required [value]="rangeFrom()" [max]="rangeTo() || data.valuationDate"
+            [attr.aria-invalid]="rangeError() || null" [attr.aria-describedby]="rangeError() ? 'custom-period-error' : null"
+            (input)="editRange('from', $event)">
+        </label>
+        <label>
+          <span>{{ 'End date' | uiText }}</span>
+          <input pInputText type="date" required [value]="rangeTo()" [max]="data.valuationDate"
+            [attr.aria-invalid]="rangeError() || null" [attr.aria-describedby]="rangeError() ? 'custom-period-error' : null"
+            (input)="editRange('to', $event)">
+        </label>
+        <button pButton type="submit">{{ 'Apply' | uiText }}</button>
+        @if (rangeError()) {
+          <p id="custom-period-error" role="alert">{{ 'Enter a start date before the end date. The end date must be on or before the valuation date.' | uiText }}</p>
+        }
+      </form>
+
+      @if (isDatabase) {
+        <app-benchmark-picker [workspaceId]="workspaceId" [selection]="benchmarkSelection()"
+          [benchmark]="performance()?.benchmark ?? null" (selectionChange)="selectBenchmark($event)" />
+        @if (benchmarkSelection()) {
+          <fieldset class="benchmark-basis">
+            <legend>{{ 'Start of the virtual benchmark portfolio' | uiText }}</legend>
+            <label><input type="radio" name="benchmark-basis" [checked]="benchmarkBasis() === 'PERIOD_START'"
+              (change)="selectBenchmarkBasis('PERIOD_START')"> {{ 'From the reporting start' | uiText }}</label>
+            <label><input type="radio" name="benchmark-basis" [checked]="benchmarkBasis() === 'SINCE_INCEPTION'"
+              (change)="selectBenchmarkBasis('SINCE_INCEPTION')"> {{ 'Since inception' | uiText }}</label>
+          </fieldset>
+        }
+      }
+
+      @if (performanceState() === 'loading' && !performance()?.hasData) {
+        <div class="performance-state" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>{{ ('Calculating historical performance with Portfolio Performance…' | uiText) }}</p>
+        </div>
+      } @else if (performanceState() === 'error') {
+        <div class="performance-state performance-error" role="alert">
+          <strong>{{ ('Could not load performance' | uiText) }}</strong>
+          <p>{{ performanceError() | uiText }}</p>
+          <button pButton type="button" (click)="retryPerformance()">{{ ('Try again' | uiText) }}</button>
+        </div>
+      } @else if (performanceState() === 'empty') {
+        <div class="performance-state">
+          <strong>{{ ('No historical data' | uiText) }}</strong>
+          <p>{{ ('No portfolio valuation is available for this reporting period.' | uiText) }}</p>
+        </div>
+      } @else if (performance(); as result) {
+        <div class="performance-period">
+          {{ formatDate(result.from) | uiText }} – {{ formatDate(result.to) | uiText }}
+          <span>{{ ('PP interval: reference date excluded, end date included' | uiText) }}</span>
+        </div>
+
+        <div class="performance-metrics">
+          <article>
+            <span>{{ ('Start value' | uiText) }}</span>
+            <strong>{{ formatMoney(result.startValue) | uiText }}</strong>
+          </article>
+          <article>
+            <span>{{ ('End value' | uiText) }}</span>
+            <strong>{{ formatMoney(result.endValue) | uiText }}</strong>
+          </article>
+          <article>
+            <span>{{ ('TTWROR' | uiText) }}</span>
+            <strong [class.negative]="result.ttwror !== null && result.ttwror < 0">
+              {{ formatPercent(result.ttwror) | uiText }}
+            </strong>
+          </article>
+          <article>
+            <span>{{ ('IRR, annualized' | uiText) }}</span>
+            <strong [class.negative]="result.irr !== null && result.irr < 0">
+              {{ formatPercent(result.irr) | uiText }}
+            </strong>
+          </article>
+          <article>
+            <span>{{ ('Absolute performance result' | uiText) }}</span>
+            <strong [class.negative]="result.absoluteChange !== null && result.absoluteChange.amount < 0">
+              {{ formatMoney(result.absoluteChange) | uiText }}
+            </strong>
+          </article>
+        </div>
+
+        @if (result.warnings.length > 0) {
+          <div class="calculation-warning" role="status">
+            <strong>{{ ('Calculation notice' | uiText) }}</strong>
+            @for (warning of result.warnings; track warning) {
+              <span>{{ warning }}</span>
+            }
+          </div>
+        }
+
+        @if (isDatabase) {
+          @if (result.benchmark; as benchmark) {
+            @if (benchmark.status === 'AVAILABLE' || !benchmark.marketData) {
+            <article class="chart-card"><h3>{{ ('Benchmark comparison ·' | uiText) }} {{ benchmark.name }}</h3><p>{{ benchmark.message }}</p>
+              @if (benchmark.status === 'AVAILABLE') {
+                <p>{{ benchmark.from }} – {{ benchmark.to }} @if (benchmark.shortened) {  {{ ('· shortened to common available history' | uiText) }} }</p>
+                <app-analysis-chart [benchmark]="benchmark" />
+              }
+            </article>
+            }
+          }
+        }
+        <p class="range-hint">{{ 'Drag across either chart to select a reporting period.' | uiText }}</p>
+        <div class="chart-grid">
+          <article class="chart-card">
+            <div>
+              <span>{{ ('Portfolio value' | uiText) }}</span>
+              <small>{{ result.baseCurrency }}</small>
+            </div>
+            <app-performance-chart
+              [points]="result.timeSeries"
+              mode="value"
+              [currency]="result.baseCurrency"
+              [locale]="locale"
+              syncGroup="portfolio-performance"
+              [label]="('Portfolio value over time' | uiText)"
+              [rangeSelectable]="true"
+              (rangeSelected)="selectRange($event.from, $event.to)"
+            />
+          </article>
+          <article class="chart-card">
+            <div>
+              <span>{{ ('Accumulated performance' | uiText) }}</span>
+              <small>{{ ('TTWROR ratio' | uiText) }}</small>
+            </div>
+            <app-performance-chart
+              [points]="result.timeSeries"
+              mode="performance"
+              [currency]="result.baseCurrency"
+              [locale]="locale"
+              syncGroup="portfolio-performance"
+              [label]="('Accumulated portfolio performance over time' | uiText)"
+              [rangeSelectable]="true"
+              (rangeSelected)="selectRange($event.from, $event.to)"
+            />
+          </article>
+        </div>
+        @if (performanceState() === 'loading') {
+          <p role="status">{{ 'Calculating historical performance with Portfolio Performance…' | uiText }}</p>
+        }
+      }
+
+      @if (performanceState() === 'loaded' || performanceState() === 'empty') {
+        @if (performance()?.benchmark; as benchmark) {
+          @if (benchmark.virtualPortfolio; as virtual) {
+            <article class="chart-card virtual-benchmark">
+              <h3>{{ 'Virtual benchmark portfolio' | uiText }} · {{ benchmark.name }}</h3>
+              @if (benchmark.marketData; as marketData) {
+                <p>{{ marketData.symbol }}
+                  @if (marketData.exchange) { · {{ marketData.exchange }} }
+                  @if (marketData.currency) { · {{ marketData.currency }} }
+                  @if (marketData.provider === 'YAHOO') { · {{ 'Yahoo Finance daily closing prices' | uiText }} }
+                  @else if (marketData.provider) { · {{ marketData.provider }} }
+                </p>
+                @if (marketData.status === 'REFRESHING') {
+                  <p role="status">{{ 'Downloading benchmark prices…' | uiText }}</p>
+                } @else if (marketData.status === 'UNAVAILABLE') {
+                  <p role="status">{{ 'External benchmark prices are temporarily unavailable.' | uiText }}</p>
+                  <button pButton type="button" (click)="retryPerformance()">{{ 'Try again' | uiText }}</button>
+                }
+              }
+              @if (virtual.status === 'AVAILABLE') {
+                @if (benchmarkBasis() === 'PERIOD_START' && virtual.series[0]; as opening) {
+                  <p>{{ 'Shared opening value' | uiText }} · {{ formatDate(opening.date) | uiText }} ·
+                    {{ formatMoney(opening.actualValue) | uiText }}</p>
+                }
+                <p>{{ formatDate(performance()!.to) | uiText }}
+                  @if (virtual.lastQuoteDate; as quoteDate) {
+                    · {{ 'Benchmark price date' | uiText }} {{ formatDate(quoteDate) | uiText }}
+                  }
+                </p>
+                <div class="performance-metrics">
+                  <article><span>{{ 'Actual portfolio value' | uiText }}</span>
+                    <strong>{{ formatMoney(virtual.actualEndValue) | uiText }}</strong></article>
+                  <article><span>{{ 'Virtual portfolio value' | uiText }}</span>
+                    <strong>{{ formatMoney(virtual.virtualEndValue) | uiText }}</strong></article>
+                  <article><span>{{ 'Difference from actual portfolio' | uiText }}</span>
+                    <strong [class.negative]="virtual.difference !== null && virtual.difference.amount < 0">
+                      {{ formatMoney(virtual.difference) | uiText }}</strong></article>
+                </div>
+                <app-analysis-chart [virtualPortfolio]="virtual" [benchmarkName]="benchmark.name" />
+                @if (benchmarkBasis() === 'PERIOD_START') {
+                  <p>{{ 'Both portfolios start with the same value. Subsequent deposits and withdrawals are applied to the virtual portfolio.' | uiText }}</p>
+                } @else {
+                  <p>{{ 'The virtual portfolio invests the same external cash flows since inception.' | uiText }}</p>
+                }
+                <p>{{ 'Distributions are included when reflected in the price series. The simulation adds no fees or taxes.' | uiText }}</p>
+              } @else if (benchmark.marketData?.status !== 'REFRESHING') {
+                <p role="status">{{ virtualBenchmarkIssue(virtual.status) | uiText }}
+                  @if (virtual.issueDate; as issueDate) { {{ formatDate(issueDate) | uiText }} }
+                </p>
+                @if (virtual.status === 'MISSING_QUOTES' && benchmark.marketData?.firstQuoteDate; as firstQuote) {
+                  <p>{{ 'First available benchmark price' | uiText }} {{ formatDate(firstQuote) | uiText }}</p>
+                }
+              }
+            </article>
+          }
+        }
+      }
+      @if (isDatabase && historyState() === 'loading') {
+        <div class="performance-state" aria-live="polite"><p>{{ 'Loading annual returns…' | uiText }}</p></div>
+      }
+      @if (isDatabase && historyState() === 'error') {
+        <div class="performance-state performance-error" role="alert">
+          <strong>{{ 'Could not load annual returns' | uiText }}</strong>
+          <p>{{ historyError() | uiText }}</p>
+          <button pButton type="button" (click)="retryHistory()">{{ 'Try again' | uiText }}</button>
+        </div>
+      }
+        @if (isDatabase && annualReturns().length > 0) {
+          <section class="annual-returns" aria-labelledby="annual-returns-heading">
+            <div class="annual-returns-heading">
+              <div>
+                <p class="section-kicker">{{ ('Cash-flow adjusted' | uiText) }}</p>
+                <h3 id="annual-returns-heading">{{ ('Annual returns' | uiText) }}</h3>
+              </div>
+              @if (sinceInception(); as inception) {
+                <div class="inception-metrics">
+                  <span>
+                     {{ ('Annualized TTWROR' | uiText) }} <strong [class.negative]="inception.annualizedTtwror !== null && inception.annualizedTtwror < 0">
+                      {{ formatPercent(inception.annualizedTtwror) | uiText }}
+                    </strong>
+                  </span>
+                  <span>
+                     {{ ('Annualized IRR' | uiText) }} <strong [class.negative]="inception.annualizedIrr !== null && inception.annualizedIrr < 0">
+                      {{ formatPercent(inception.annualizedIrr) | uiText }}
+                    </strong>
+                  </span>
+                  @if (!inception.annualizationAvailable) {
+                    <small>{{ ('TTWROR is not annualized until one year of history is available.' | uiText) }}</small>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="metric-help">
+              <span><strong>{{ ('TTWROR:' | uiText) }}</strong>  {{ ('Portfolio return independent of the timing and size of external cash flows.' | uiText) }}</span>
+              <span><strong>{{ ('IRR:' | uiText) }}</strong>  {{ ('Money-weighted return that reflects the timing and size of your investments.' | uiText) }}</span>
+              <span><strong>{{ ('Investment gain/loss:' | uiText) }}</strong>  {{ ('Portfolio performance excluding net external contributions.' | uiText) }}</span>
+            </div>
+
+            <div class="table-frame annual-returns-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{ ('Year' | uiText) }}</th>
+                    <th class="numeric">{{ ('Start value' | uiText) }}</th>
+                    <th class="numeric">{{ ('Net contributions' | uiText) }}</th>
+                    <th class="numeric">{{ ('Investment gain/loss' | uiText) }}</th>
+                    <th class="numeric">{{ ('End value' | uiText) }}</th>
+                    <th class="numeric">{{ ('TTWROR' | uiText) }}</th>
+                    <th class="numeric">{{ ('IRR' | uiText) }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (annual of annualReturns(); track annual.year) {
+                    <tr
+                      class="annual-return-row"
+                      [class.active]="isAnnualSelected(annual)"
+                      [attr.aria-current]="isAnnualSelected(annual) ? 'true' : null"
+                      tabindex="0"
+                      (click)="selectAnnualReturn(annual)"
+                      (keydown)="handleAnnualKeydown($event, annual)"
+                    >
+                      <td>
+                        <strong>{{ annual.year }}{{ annual.ytd ? (' YTD' | uiText) : '' }}</strong>
+                        @if (annual.partial) {
+                          <small>{{ formatDate(annual.from) | uiText }} – {{ formatDate(annual.to) | uiText }}</small>
+                        }
+                        <details (click)="stopSelectionEvent($event)" (keydown)="stopSelectionEvent($event)">
+                          <summary>{{ ('Cash-flow detail' | uiText) }}</summary>
+                          <span>{{ ('Deposits' | uiText) }} {{ formatMoney(annual.deposits) | uiText }}</span>
+                          <span>{{ ('Withdrawals' | uiText) }} {{ formatMoney(annual.withdrawals) | uiText }}</span>
+                        </details>
+                      </td>
+                      <td class="numeric">{{ formatMoney(annual.startValue) | uiText }}</td>
+                      <td class="numeric" [class.negative]="annual.netCashFlow.amount < 0">
+                        {{ formatMoney(annual.netCashFlow) | uiText }}
+                      </td>
+                      <td class="numeric" [class.negative]="annual.absolutePerformance.amount < 0">
+                        {{ formatMoney(annual.absolutePerformance) | uiText }}
+                      </td>
+                      <td class="numeric">{{ formatMoney(annual.endValue) | uiText }}</td>
+                      <td class="numeric" [class.negative]="annual.ttwror < 0">{{ formatPercent(annual.ttwror) | uiText }}</td>
+                      <td class="numeric" [class.negative]="annual.irr !== null && annual.irr < 0">
+                        {{ formatPercent(annual.irr) | uiText }}
+                      </td>
+                    </tr>
+                    @if (annual.warnings.length > 0) {
+                      <tr class="annual-warning-row">
+                        <td colspan="7">{{ ('Valuation notice:' | uiText) }} {{ annual.warnings.join(' · ') }}</td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      @if (isDatabase && performanceState() === 'loaded') {
+        @if (performance()?.risk; as risk) {
+          <details #riskDetails class="chart-card risk-details" [open]="riskExpanded()"
+            (toggle)="riskExpanded.set(riskDetails.open)">
+            <summary>{{ 'Risk and declines' | uiText }}</summary>
+            @if (riskExpanded()) {
+              <p>{{ 'Drawdown shows how far performance fell from its previous high. Deposits and withdrawals are accounted for separately.' | uiText }}</p>
+              <div class="performance-metrics">
+                <article><span>{{ 'Maximum drawdown' | uiText }}</span><strong>{{ formatPercent(risk.maxDrawdown) | uiText }}</strong>
+                  <small>{{ risk.maxDrawdownFrom }} – {{ risk.maxDrawdownTo }}</small></article>
+                <article><span>{{ 'Maximum drawdown duration' | uiText }}</span><strong>{{ risk.maxDurationDays }}
+                  {{ 'days (' | uiText }}{{ risk.maxDurationFrom }} – {{ risk.maxDurationTo }})</strong></article>
+                <article><span>{{ 'Volatility (PP reporting-period measure)' | uiText }}</span><strong>{{ formatPercent(risk.volatility) | uiText }}</strong></article>
+              </div>
+              <app-analysis-chart [risk]="risk" />
+            }
+          </details>
+        }
+      }
+    </section>
+
+    @if (data.portfolios.length) {
+      <section class="content-section" aria-labelledby="portfolio-list-heading">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">{{ 'Investments' | uiText }}</p>
+            <h2 id="portfolio-list-heading">{{ 'Portfolios' | uiText }}</h2>
+          </div>
+          <span>{{ data.portfolios.length }} {{ 'total' | uiText }}</span>
+        </div>
+        <div class="portfolio-grid">
+          @for (portfolio of data.portfolios; track portfolio.id) {
+            <article class="portfolio-card">
+              <span>{{ portfolio.name }}</span>
+              <strong>{{ formatMoney(portfolio.currentValue) | uiText }}</strong>
+              <small>{{ 'Reference account ·' | uiText }} {{ portfolio.referenceAccountName ?? ('None' | uiText) }}</small>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="content-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">{{ ('Cash' | uiText) }}</p>
+          <h2>{{ ('Accounts' | uiText) }}</h2>
+        </div>
+        <span>{{ data.accounts.length }} {{ ('total' | uiText) }}</span>
+      </div>
+
+      @if (data.accounts.length === 0) {
+        <div class="empty-state">{{ ('No accounts are available in this portfolio.' | uiText) }}</div>
+      } @else {
+        <div class="table-frame">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ ('Account' | uiText) }}</th>
+                <th scope="col" class="numeric">{{ ('Balance' | uiText) }}</th>
+                <th scope="col">{{ ('Currency' | uiText) }}</th>
+                <th scope="col" class="numeric">{{ ('Converted value' | uiText) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (account of data.accounts; track account.id) {
+                <tr>
+                  <td class="name-cell">{{ account.name }}</td>
+                  <td class="numeric">{{ formatMoney(account.currentBalance) | uiText }}</td>
+                  <td><span class="currency-chip">{{ account.currency }}</span></td>
+                  <td class="numeric" [class.unavailable]="account.valueInBaseCurrency === null">
+                    {{ formatMoney(account.valueInBaseCurrency) | uiText }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="content-section holdings-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">{{ ('Current positions' | uiText) }}</p>
+          <h2>{{ ('Holdings' | uiText) }}</h2>
+        </div>
+        @if (!isDatabase) { <span>{{ data.holdings.length }} {{ ('non-zero' | uiText) }}</span> }
+      </div>
+
+      @if (isDatabase) {
+        <app-security-table mode="holdings" [workspaceId]="workspaceId" [returnUrl]="returnUrl"
+          [revision]="data.dataVersion" />
+      } @else if (data.holdings.length === 0) {
+        <div class="empty-state">{{ ('There are no current non-zero holdings.' | uiText) }}</div>
+      } @else {
+        <div class="table-frame holdings-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ ('Security' | uiText) }}</th>
+                <th scope="col">{{ ('Ticker' | uiText) }}</th>
+                <th scope="col">{{ ('ISIN' | uiText) }}</th>
+                <th scope="col" class="numeric">{{ ('Shares' | uiText) }}</th>
+                <th scope="col" class="numeric">{{ ('Latest price' | uiText) }}</th>
+                <th scope="col">{{ ('Price date' | uiText) }}</th>
+                <th scope="col" class="numeric">{{ ('Market value' | uiText) }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (holding of data.holdings; track holding.securityId) {
+                <tr>
+                  <td class="name-cell">{{ holding.name }}</td>
+                  <td>{{ holding.tickerSymbol ?? '—' }}</td>
+                  <td class="identifier">{{ holding.isin ?? '—' }}</td>
+                  <td class="numeric">{{ formatShares(holding.totalShares) }}</td>
+                  <td class="numeric" [class.unavailable]="holding.latestPrice === null">
+                    {{ formatPrice(holding.latestPrice) }}
+                  </td>
+                  <td [class.unavailable]="holding.priceDate === null">{{ formatDate(holding.priceDate) | uiText }}</td>
+                  <td class="numeric">{{ formatMoney(holding.currentMarketValue) | uiText }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,36 @@
+PDFBox Version: 1.8.17
+Portfolio Performance Version: 0.62.0
+-----------------------------------------
+flatexDEGIRO Bank AG
+Postfach 100551
+41405 Neuss
+USt-IdNr.: DE 246 786 363
+Kundenservice:
+Tel.: +49 9221 0010129
+E-Mail: info@flatex.de
+flatexDEGIRO Bank AG -  Hammfelddamm 4 - 41460 Neuss, Deutschland
+0000000000000000010033
+Herrn
+Max Mustermann
+Strasse 7
+99999 Stadt
+    Frankfurt am Main,  20.04.2023
+Depotservicegebühr US09075V1026
+Kundennummer: 0000000
+Kontonummer : 0000000000
+Depotnummer : 0000000000
+Inhaber     : Max Mustermann
+WKN     ISIN          Wertpapierbezeichnung           Anzahl
+A2PSR2  US09075V1026  BIONTECH SE SPON. ADRS 1        10,000000
+Sehr geehrter Herr Mustermann,
+die ausländische Lagerstelle hat eine Depotservicegebühr aus ISIN US09075V1026
+in Höhe von 0.18 EUR erhoben.
+Wir belasten den Betrag Ihrem Konto 0000000000 per Valuta 23.03.2023.
+Diese Mitteilung ist maschinell erstellt und wird nicht unterschrieben.
+Irrtum vorbehalten.
+______________________________________________________________________________
+                                                                     Seite 1/1
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Muhamad Said Chahrour (stellv. Vorsitzender),
+Dr. Benon Janos, Dr. Matthias Heinrich, Steffen Jentsch, Stephan Simmang
+0000000000010060 0000000000010056

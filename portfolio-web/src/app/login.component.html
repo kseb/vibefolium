@@ -1,0 +1,17 @@
+<header appPageHeader class="reduced-topbar"><a routerLink="/">vibefolium</a><div class="utilities"><app-language-control /></div></header>
+<main class="login-shell">
+  <section>
+    @if (auth.user()?.accessGranted === false) {
+      <h1>{{ 'Access suspended' | uiText }}</h1>
+      <p>{{ ('Contact your Pocket ID administrator to request access.' | uiText) }}</p>
+      <a routerLink="/">{{ ('Check access again' | uiText) }}</a>
+      <button pButton severity="secondary" type="button" (click)="auth.logout()">{{ ('Sign out' | uiText) }}</button>
+    } @else {
+      <h1>{{ ('Sign in' | uiText) }}</h1>
+      @if (error()) {
+        <p role="alert">{{ ('Sign-in status could not be loaded.' | uiText) }}</p>
+      }
+      <a class="sign-in" href="/oauth2/authorization/pocket-id">{{ ('Sign in with Pocket ID' | uiText) }}</a>
+    }
+  </section>
+</main>

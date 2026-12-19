@@ -1,0 +1,119 @@
+<main class="transactions-shell">
+  <header appPageHeader>
+    <h1>{{ 'Transactions' | uiText }}</h1>
+    @if (databaseMode) {
+      <div appActions>
+        <a pButton [routerLink]="['/workspaces', workspaceId, 'transactions', 'new']" [queryParams]="{returnTo: returnUrl}">{{ 'New booking' | uiText }}</a>
+        <a pButton severity="secondary" [outlined]="true" [routerLink]="['/workspaces', workspaceId, 'import']">{{ 'Import' | uiText }}</a>
+      </div>
+    }
+  </header>
+
+  @if (filters.incomeOnly) { <p>{{ ('Income payments only. Reset filters to show all booking types.' | uiText) }}</p> }
+  <section class="filter-panel" [attr.aria-label]="('Transaction filters' | uiText)">
+    <label><span>{{ ('From' | uiText) }}</span><input type="date" [value]="filters.from ?? ''" (change)="setFilter('from', $event)"></label>
+    <label><span>{{ ('To' | uiText) }}</span><input type="date" [value]="filters.to ?? ''" (change)="setFilter('to', $event)"></label>
+    <label><span>{{ ('Type' | uiText) }}</span><select [ngModel]="filters.type ?? ''" (change)="setFilter('type', $event)"><option value="">{{ ('All types' | uiText) }}</option>
+      @for (type of transactionTypes; track type) { <option [value]="type">{{ typeLabel(type) | uiText }}</option> }
+    </select></label>
+    <label><span>{{ ('Security' | uiText) }}</span><select [ngModel]="filters.securityId ?? ''" (change)="setFilter('securityId', $event)"><option value="">{{ ('All securities' | uiText) }}</option>
+      @for (security of securities(); track security.id) { <option [value]="security.id">{{ security.name }}</option> }
+    </select></label>
+    <label><span>{{ ('Account' | uiText) }}</span><select [ngModel]="filters.accountId ?? ''" (change)="setFilter('accountId', $event)"><option value="">{{ ('All accounts' | uiText) }}</option>
+      @for (account of accounts(); track account.id) { <option [value]="account.id">{{ account.name }}</option> }
+    </select></label>
+    <label><span>{{ ('Portfolio' | uiText) }}</span><select [ngModel]="filters.portfolioId ?? ''" (change)="setFilter('portfolioId', $event)"><option value="">{{ ('All portfolios' | uiText) }}</option>
+      @for (portfolio of portfolios(); track portfolio.id) { <option [value]="portfolio.id">{{ portfolio.name }}</option> }
+    </select></label>
+    <div class="filter-actions"><button pButton type="button" class="primary" (click)="applyFilters()">{{ ('Apply filters' | uiText) }}</button>
+      <button pButton type="button" (click)="resetFilters()">{{ ('Reset' | uiText) }}</button></div>
+    @if (validationError()) { <p class="validation-error" role="alert">{{ validationError() | uiText }}</p> }
+  </section>
+
+  @if (optionsError()) { <p role="alert">{{ optionsError() | uiText }} <button pButton type="button" (click)="loadOptions(true)">{{ 'Try again' | uiText }}</button></p> }
+  @if (state() === 'loading') {
+    <section appState class="state-panel" aria-live="polite"><div class="spinner"></div><h2>{{ ('Loading transactions' | uiText) }}</h2></section>
+  } @else if (state() === 'error') {
+    <section appState class="state-panel error-panel" role="alert"><h2>{{ errorTitle() | uiText }}</h2><p>{{ errorMessage() | uiText }}</p>
+      <button pButton type="button" (click)="applyFilters()">{{ ('Try again' | uiText) }}</button></section>
+  } @else if (result(); as page) {
+    <section class="transactions-panel" [attr.aria-label]="'Transaction history' | uiText">
+      @if (page.totalElements > 0 || selectedIds().size > 0) {
+        <div class="section-heading">
+          <div appActions class="transaction-actions">
+            @if (databaseMode && selectedIds().size > 0) {
+              <span>{{ selectedIds().size }} {{ ('selected' | uiText) }}</span>
+              <button pButton type="button" class="danger" [disabled]="selectedIds().size === 0 || deleting()" (click)="deleteSelected(page)">
+                {{ deleting() ? ('Deleting…' | uiText) : ('Delete selected' | uiText) }}
+              </button>
+            }
+            @if (page.totalElements > 0) {
+              <span>{{ rangeStart(page) }}–{{ rangeEnd(page) }} {{ 'of' | uiText }} {{ page.totalElements }}</span>
+            }
+          </div></div>
+      }
+      @if (deleteMessage()) { <p class="delete-message" role="status">{{ deleteMessage() | uiText:deleteMessageParams() }}</p> }
+      @if (deleteError()) { <div class="delete-error" role="alert"><app-ui-error [message]="deleteError()" /></div> }
+      @if (page.transactions.length === 0) {
+        <div class="empty-state"><h3>{{ ('No transactions found' | uiText) }}</h3><p>{{ ('The current document or selected filters contain no matching economic events.' | uiText) }}</p></div>
+      } @else {
+        <div class="table-frame" [attr.aria-busy]="sorting() || null"><table class="transactions-table"><thead><tr>
+          @if (databaseMode) { <th class="select-cell"><input type="checkbox" [attr.aria-label]="('Select all visible transactions' | uiText)" [disabled]="sorting()"
+            [checked]="visibleSelectionCount(page) === page.transactions.length"
+            [indeterminate]="visibleSelectionCount(page) > 0 && visibleSelectionCount(page) < page.transactions.length"
+            (change)="toggleVisible(page, $event)"></th> }
+          @for (column of columns; track column.label) {
+            @let direction = sortDirection(column.sort);
+            <th scope="col" [class.numeric]="column.numeric" [attr.aria-sort]="direction">
+              @if (databaseMode && column.sort; as sort) {
+                <button type="button" class="sort-button" (click)="sortBy(sort)"
+                  [title]="(sort === 'AMOUNT' ? 'Sort amount within each currency' : 'Sort by {{column}}') | uiText:{column: (column.label | uiText)}">
+                  {{ column.label | uiText }}
+                  <i class="pi" [class.pi-sort-alt]="!direction" [class.pi-arrow-up]="direction === 'ascending'"
+                    [class.pi-arrow-down]="direction === 'descending'" aria-hidden="true"></i>
+                </button>
+              } @else {
+                {{ column.label | uiText }}
+              }
+            </th>
+          }
+          @if (databaseMode) { <th scope="col" class="row-actions">{{ 'Actions' | uiText }}</th> }
+        </tr></thead><tbody>@for (transaction of page.transactions; track transaction.id) {
+            <tr [class.selected-row]="isSelected(transaction.id)">
+              @if (databaseMode) { <td class="select-cell"><input type="checkbox" [attr.aria-label]="('Select ' | uiText) + description(transaction)" [disabled]="sorting()"
+                [checked]="isSelected(transaction.id)" (change)="toggleTransaction(transaction.id, $event)"></td> }
+              <td>{{ formatDate(transaction.dateTime) | uiText }}</td><td class="imported-at">{{ formatImportedAt(transaction.importedAt) }}</td>
+              <td><span class="type-chip">{{ transaction.type | uiCode }}</span></td>
+              <td class="description-cell"><strong [title]="description(transaction)">{{ description(transaction) }}</strong>
+                @if (transaction.note && transaction.securityName) { <small [title]="transaction.note">{{ transaction.note }}</small> }</td>
+              <td>{{ ownerDescription(transaction) }}</td><td class="numeric">{{ formatShares(transaction.shares) }}</td>
+              <td class="numeric">{{ formatMoney(transaction.amount) | uiText }}</td><td class="numeric">{{ formatMoney(transaction.fees) | uiText }}</td>
+              <td class="numeric">{{ formatMoney(transaction.taxes) | uiText }}</td>
+              @if (databaseMode) {
+                <td class="row-actions">
+                  <a class="edit-booking"
+                    [routerLink]="['/workspaces', workspaceId, 'transactions', transaction.id, 'edit']"
+                    [queryParams]="{returnTo: returnUrl}"
+                    [attr.aria-label]="'Edit booking' | uiText"
+                    [title]="'Edit booking' | uiText">
+                    <i class="pi pi-pencil" aria-hidden="true"></i>
+                  </a>
+                </td>
+              }
+            </tr>
+        }</tbody><tfoot><tr><th [attr.colspan]="databaseMode ? 6 : 5">{{ ('Total · all' | uiText) }} {{ page.totalElements }} {{ ('matches' | uiText) }}</th>
+          <td class="numeric">{{ page.totals.shares === null ? '—' : formatShares(page.totals.shares) }}</td>
+          <td class="numeric total-values">@for (total of page.totals.amounts; track total.currency) { <span>{{ formatMoney(total) | uiText }}</span> }</td>
+          <td class="numeric total-values">@for (total of page.totals.fees; track total.currency) { <span>{{ formatMoney(total) | uiText }}</span> }</td>
+          <td class="numeric total-values">@for (total of page.totals.taxes; track total.currency) { <span>{{ formatMoney(total) | uiText }}</span> }</td>
+          @if (databaseMode) { <td class="row-actions"></td> }
+        </tr></tfoot></table></div>
+      }
+      @if (page.totalPages > 1) {
+        <div class="pagination"><button pButton type="button" [disabled]="sorting() || page.page === 0" (click)="previousPage()">{{ ('← Previous' | uiText) }}</button>
+          <span>{{ ('Page' | uiText) }} {{ page.page + 1 }} {{ ('of' | uiText) }} {{ page.totalPages }}</span>
+          <button pButton type="button" [disabled]="sorting() || page.page + 1 >= page.totalPages" (click)="nextPage()">{{ ('Next →' | uiText) }}</button></div>
+      }
+    </section>
+  }
+</main>

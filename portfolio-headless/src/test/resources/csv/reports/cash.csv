@@ -1,0 +1,16 @@
+;
+"Umsätze Girokonto";"Zeitraum: 01.09.2026 - 23.10.2026";
+"Neuer Kontostand";"109,00 EUR";
+
+"Buchungstag";"Wertstellung (Valuta)";"Vorgang";"Buchungstext";"Umsatz in EUR";
+"07.10.2026";"09.10.2026";"Wertpapiere";" Buchungstext: Example World Fund WPKNR: ETF151 ISIN: IE0003XJA0J9 Ref. SAMPLE";"-475,00";
+"07.10.2026";"09.10.2026";"Wertpapiere";" Buchungstext: Example Index Fund WPKNR: DBX0F2 ISIN: LU0490618542 Ref. SAMPLE";"-275,00";
+"01.10.2026";"01.10.2026";"Übertrag / Überweisung - Echtzeit";"Auftraggeber: Example Person Buchungstext: Testzahlung Ref. SAMPLE";"750,00";
+"01.10.2026";"02.10.2026";"Kupon";" Buchungstext: ERTRAEGNISGUTSCHRIFT VOM 30.09.26 DEPOTBESTAND: 10,000 Example Income Fund A1JX52 USD 0,50 Abr.Betrag Brutto 4,00 EUR Steuerabzug 1,00- EUR Ref. SAMPLE";"3,00";
+"15.09.2026";"16.09.2026";"Kupon";" Buchungstext: ERTRAEGNISGUTSCHRIFT VOM 14.09.26 DEPOTBESTAND: 20,000 Example Equity A14Y6F USD 0,40 Abr.Betrag Brutto 6,40 EUR Steuerabzug 0,40- EUR Ref. SAMPLE";"6,00";
+"07.09.2026";"09.09.2026";"Wertpapiere";" Buchungstext: Example World Fund WPKNR: ETF151 ISIN: IE0003XJA0J9 Ref. SAMPLE";"-525,00";
+"07.09.2026";"09.09.2026";"Wertpapiere";" Buchungstext: Example Index Fund WPKNR: DBX0F2 ISIN: LU0490618542 Ref. SAMPLE";"-225,00";
+"01.09.2026";"01.09.2026";"Übertrag / Überweisung - Echtzeit";"Auftraggeber: Example Person Buchungstext: Testzahlung Ref. SAMPLE";"750,00";
+
+"Alter Kontostand";"100,00 EUR";
+

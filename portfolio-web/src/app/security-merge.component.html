@@ -1,0 +1,60 @@
+<section class="merge-panel" [attr.aria-label]="('Merge securities' | uiText)">
+  <h2>{{ ('Merge securities' | uiText) }}</h2>
+  @if (loading()) {
+    <p role="status">{{ ('Loading securities…' | uiText) }}</p>
+  } @else if (preview(); as p) {
+    <h3>{{ ('One security, one combined history' | uiText) }}</h3>
+    <p><strong>{{ p.current.name }}</strong> ({{ p.current.isin ?? ('No ISIN' | uiText) }}{{ (') keeps its identity and takes the name,
+      identifiers and feed settings of' | uiText) }} <strong>{{ p.other.name }}</strong> ({{ p.other.isin ?? ('No ISIN' | uiText) }} · {{ p.other.tickerSymbol ?? ('No ticker' | uiText) }}{{ (').
+      The second entry is removed after its history is transferred.' | uiText) }}</p>
+    <dl>
+      <dt>{{ ('Transactions to transfer' | uiText) }}</dt><dd>{{ p.movedTransactions }} {{ ('(amounts, dates, fees and taxes unchanged; no automatic transaction deduplication)' | uiText) }}</dd>
+      <dt>{{ ('Combined holding' | uiText) }}</dt><dd>{{ p.currentShares }} × {{ p.request.ratio }} + {{ p.otherShares }} = <strong>{{ p.mergedShares }} {{ ('shares' | uiText) }}</strong></dd>
+      <dt>{{ ('Stored prices' | uiText) }}</dt><dd>{{ p.currentPrices }} + {{ p.otherPrices }} {{ ('records;' | uiText) }} {{ p.overlappingPrices }} {{ ('overlapping dates/types' | uiText) }}</dd>
+    </dl>
+    @if (p.request.ratio !== 1) {
+      <p class="notice">{{ ('All' | uiText) }} {{ p.adjustedTransactions }} {{ ('existing transaction rows of the current security will have their share quantities multiplied by' | uiText) }} {{ p.request.ratio }}{{ ('.
+        Its historical prices will be divided by the same ratio, rounded to the stored price precision.
+        Historical holdings will be expressed in the new share units. Cash amounts stay unchanged.' | uiText) }}</p>
+    }
+    @if (p.overlappingPrices > 0) {
+      <p>{{ ('For overlapping prices, keep' | uiText) }} <strong>{{ p.request.pricePreference === 'CURRENT' ? ('the current security’s' | uiText) : ('the selected security’s' | uiText) }}</strong>  {{ ('prices.' | uiText) }}</p>
+    }
+    @if (p.overlappingTaxonomies.length > 0) {
+      <p>{{ ('For overlapping classifications (' | uiText) }}{{ p.overlappingTaxonomies.join(', ') }}{{ ('), keep' | uiText) }}
+        <strong>{{ p.request.classificationPreference === 'CURRENT' ? ('the current security’s' | uiText) : ('the selected security’s' | uiText) }}</strong>  {{ ('assignments, including any manual assignments. The other assignments in those taxonomies are removed.' | uiText) }}</p>
+    }
+    @if (p.conflictingProperties > 0) {
+      <p>{{ p.conflictingProperties }} {{ ('conflicting security properties will use the selected security’s values.' | uiText) }}</p>
+    }
+    <p class="notice">{{ ('A database snapshot is saved before merging. This screen has no Undo action. If there was a cash payment or a sale as part of the change, record it separately; merging does not create cash transactions.' | uiText) }}</p>
+    <div appActions class="actions">
+      <button pButton type="button" class="primary" (click)="confirm()" [disabled]="busy()">{{ busy() ? ('Merging…' | uiText) : ('Confirm merge' | uiText) }}</button>
+      <button pButton severity="secondary" type="button" (click)="back()" [disabled]="busy()">{{ ('Back' | uiText) }}</button>
+    </div>
+  } @else {
+    <p>{{ ('Select the existing entry with the new identifiers. Its transactions and prices will be combined with this security.' | uiText) }}</p>
+    <form (ngSubmit)="review()">
+      <fieldset [disabled]="busy() || options().length === 0">
+        <label>{{ ('Security with the new identifiers' | uiText) }} <select name="otherSecurity" [(ngModel)]="request.otherSecurityId" required>
+            <option value="">{{ ('Choose a security' | uiText) }}</option>
+            @for (security of options(); track security.id) {
+              <option [value]="security.id">{{ security.name }} · {{ security.isin ?? ('No ISIN' | uiText) }} · {{ security.tickerSymbol ?? ('No ticker' | uiText) }} · {{ security.currency }}</option>
+            }
+          </select>
+        </label>
+        <label>{{ ('New shares per old share' | uiText) }} <input pInputText type="number" name="ratio" [(ngModel)]="request.ratio" min="0.00000001" max="1000000" step="0.00000001" required>
+        </label>
+        <p class="notice">{{ ('Leave 1 for a name/ISIN change with unchanged share quantities. Enter a known conversion ratio only if share quantities changed.' | uiText) }}</p>
+        <label>{{ ('When prices overlap' | uiText) }} <select name="prices" [(ngModel)]="request.pricePreference"><option value="OTHER">{{ ('Keep selected security’s prices' | uiText) }}</option><option value="CURRENT">{{ ('Keep current security’s prices' | uiText) }}</option></select>
+        </label>
+        <label>{{ ('When classifications overlap' | uiText) }} <select name="classifications" [(ngModel)]="request.classificationPreference"><option value="CURRENT">{{ ('Keep current security’s assignments' | uiText) }}</option><option value="OTHER">{{ ('Keep selected security’s assignments' | uiText) }}</option></select>
+        </label>
+        <button pButton type="submit" class="primary" [disabled]="busy()">{{ busy() ? ('Preparing…' | uiText) : ('Review merge' | uiText) }}</button>
+      </fieldset>
+    </form>
+    @if (options().length === 0 && !error()) { <p>{{ ('No other securities are available in this workspace.' | uiText) }}</p> }
+  }
+  @if (error()) { <div class="error" role="alert"><app-ui-error [message]="error()" /></div> }
+  <button pButton severity="secondary" type="button" class="cancel" (click)="cancelled.emit()" [disabled]="busy()">{{ ('Cancel' | uiText) }}</button>
+</section>

@@ -1,0 +1,41 @@
+<main class="profiles-shell">
+  <header appPageHeader><div><p class="eyebrow">{{ ('vibefolium' | uiText) }}</p><h1>{{ ('CSV import profiles' | uiText) }}</h1>
+    <p>{{ ('Reusable parsing and mapping configuration for this portfolio document.' | uiText) }}</p></div>
+    <a [routerLink]="['/documents', documentId, 'overview']">{{ ('← Overview' | uiText) }}</a></header>
+  <div class="notice">{{ ('Profiles are application configuration. They never change PP account properties and are not stored in the portfolio file.' | uiText) }}</div>
+  @if (message()) { <p class="success" role="status">{{ message() | uiText:messageParams() }}</p> }
+  @if (error()) { <div class="error" role="alert"><app-ui-error [message]="error()" /></div> }
+  @if (loading()) { <section class="card">{{ ('Loading profiles…' | uiText) }}</section> }
+  @else if (!profiles().length) { <section class="card"><h2>{{ ('No profiles yet' | uiText) }}</h2><p>{{ ('Configure a CSV import and choose “Save as import profile”.' | uiText) }}</p></section> }
+  @for (profile of profiles(); track profile.id) {
+    <section class="card" [class.invalid]="profile.status !== 'ACTIVE'">
+      <div class="heading"><div><h2>{{ profile.name }}</h2><small>{{ ('Stable ID:' | uiText) }} {{ profile.id }}</small></div>
+        <span class="status">{{ profile.status }}</span></div>
+      @if (profile.status !== 'ACTIVE') { <p class="warning">{{ ('The saved target no longer exists. Select a replacement and save; the profile was not silently retargeted.' | uiText) }}</p> }
+      <div class="grid">
+        <label>{{ ('Name' | uiText) }}<input [ngModel]="profile.name" (ngModelChange)="change(profile.id, 'name', $event)" /></label>
+        <label>{{ ('Import mode' | uiText) }}<strong>{{ ('Transactions (combined)' | uiText) }}</strong></label>
+        <label>{{ ('Ignore leading rows' | uiText) }}<input pInputText type="number" min="0" step="1" [ngModel]="profile.skipRows" (ngModelChange)="change(profile.id, 'skipRows', $event)" /></label>
+        <label>{{ ('Ignore trailing rows' | uiText) }}<input pInputText type="number" min="0" step="1" [ngModel]="profile.skipTrailingRows" (ngModelChange)="change(profile.id, 'skipTrailingRows', $event)" /></label>
+        <label>{{ ('Delimiter' | uiText) }}<select [ngModel]="profile.delimiter" (ngModelChange)="change(profile.id, 'delimiter', $event)"><option value=",">{{ ('Comma' | uiText) }}</option><option value=";">{{ ('Semicolon' | uiText) }}</option><option value="TAB">{{ ('Tab' | uiText) }}</option></select></label>
+        <label>{{ ('Filename pattern (optional)' | uiText) }}<input [ngModel]="profile.fileNamePattern ?? ''" [placeholder]="('DKB*.csv' | uiText)" (ngModelChange)="change(profile.id, 'fileNamePattern', $event || null)" /></label>
+        <label>{{ ('Target account' | uiText) }}<select [ngModel]="profile.targetAccountId ?? ''" (ngModelChange)="change(profile.id, 'targetAccountId', $event || null)"><option value="">{{ ('None' | uiText) }}</option>@for (account of accounts(); track account.id) { <option [value]="account.id">{{ account.name }} · {{ account.currency }}</option> }</select></label>
+        <label>{{ ('Target portfolio' | uiText) }}<select [ngModel]="profile.targetPortfolioId ?? ''" (ngModelChange)="change(profile.id, 'targetPortfolioId', $event || null)"><option value="">{{ ('None' | uiText) }}</option>@for (portfolio of portfolios(); track portfolio.id) { <option [value]="portfolio.id">{{ portfolio.name }}</option> }</select></label>
+      </div>
+      <div class="notice"><strong>{{ ('Detection:' | uiText) }}</strong> {{ (profile.expectedHeaders ?? []).join(' · ') }} · {{ profile.expectedColumnCount ?? profile.columns.length }} {{ ('columns · delimiter' | uiText) }} {{ profile.delimiter }} {{ ('· skip' | uiText) }} {{ profile.skipRows }} {{ ('· skip end' | uiText) }} {{ profile.skipTrailingRows }}</div>
+      <h3>{{ ('Column mappings' | uiText) }}</h3>
+      <div class="table-wrap"><table><thead><tr><th>{{ ('Exact source header' | uiText) }}</th><th>{{ ('Occurrence' | uiText) }}</th><th>{{ ('PP target field' | uiText) }}</th><th>{{ ('Decimal' | uiText) }}</th><th>{{ ('Type mappings' | uiText) }}</th></tr></thead><tbody>
+        @for (column of profile.columns; track column.sourceHeader + ':' + column.headerOccurrence) {
+          <tr><td>{{ column.sourceHeader }}</td><td>{{ column.headerOccurrence + 1 }}</td>
+            <td><input [ngModel]="column.targetField" (ngModelChange)="changeColumn(profile.id, $index, 'targetField', $event || null)" /></td>
+            <td><select [ngModel]="column.decimalSeparator ?? ''" (ngModelChange)="changeColumn(profile.id, $index, 'decimalSeparator', $event || null)"><option value="">—</option><option value=",">,</option><option value=".">.</option></select></td>
+            <td>@if (column.typeMappings.length) { @for (mapping of column.typeMappings; track mapping.targetType) {
+              <label class="type-map"><span>{{ mapping.label }}</span><input [ngModel]="mapping.csvValue" (ngModelChange)="changeTypeMapping(profile.id, column.sourceHeader, column.headerOccurrence, mapping.targetType, $event)" /></label>
+            } } @else {  — }</td></tr>
+        }
+      </tbody></table></div>
+      @if (profileMessages()[profile.id]; as feedback) { <p [class]="feedback.kind" [attr.role]="feedback.kind === 'error' ? 'alert' : 'status'">{{ feedback.text | uiText:(feedback.params ?? {}) }}</p> }
+      <div appActions class="actions"><button pButton type="button" class="danger" [disabled]="isSaving(profile.id)" (click)="delete(profile)">{{ ('Delete' | uiText) }}</button><button pButton type="button" [disabled]="isSaving(profile.id)" (click)="save(profile)">{{ isSaving(profile.id) ? ('Saving…' | uiText) : ('Save profile' | uiText) }}</button></div>
+    </section>
+  }
+</main>

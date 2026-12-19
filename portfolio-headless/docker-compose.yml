@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: ${PORTFOLIO_DB_PASSWORD:?Set PORTFOLIO_DB_PASSWORD in portfolio-headless/.env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - portfolio-postgres-oidc-v1:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  pocket-id:
+    image: pocketid/pocket-id:v2
+    restart: unless-stopped
+    environment:
+      APP_URL: ${POCKET_ID_APP_URL:-http://localhost:1411}
+      ENCRYPTION_KEY: ${POCKET_ID_ENCRYPTION_KEY:?Set POCKET_ID_ENCRYPTION_KEY in portfolio-headless/.env}
+      ANALYTICS_DISABLED: "true"
+      VERSION_CHECK_DISABLED: "true"
+    ports:
+      - "127.0.0.1:1411:1411"
+    volumes:
+      - pocket-id-data:/app/data
+    healthcheck:
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  portfolio-postgres-oidc-v1:
+  pocket-id-data:

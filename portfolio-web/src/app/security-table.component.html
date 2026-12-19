@@ -1,0 +1,78 @@
+<form class="security-filters" (ngSubmit)="applySearch()">
+  <label>
+    <span>{{ 'Search securities' | uiText }}</span>
+    <input pInputText type="search" name="securitySearch" [(ngModel)]="search" maxlength="200"
+      [placeholder]="'Name, ticker, ISIN, WKN or currency' | uiText">
+  </label>
+  <button pButton type="submit">{{ 'Apply filters' | uiText }}</button>
+  <button pButton type="button" severity="secondary" (click)="resetSearch()">{{ 'Reset' | uiText }}</button>
+</form>
+
+@if (failed()) {
+  <p role="alert">{{ 'The securities could not be loaded.' | uiText }}
+    <button pButton type="button" (click)="goTo(query().page)">{{ 'Try again' | uiText }}</button>
+  </p>
+}
+<div [attr.aria-busy]="loading()">
+  @if (loading() && !page()) {
+    <p role="status">{{ 'Loading securities…' | uiText }}</p>
+  }
+  @if (page(); as result) {
+    @if (!result.rows.length) {
+      <p>{{ 'No securities match the current filters.' | uiText }}</p>
+    } @else {
+      <div class="table-frame" [class.holdings-table]="mode() === 'holdings'">
+        <table [attr.aria-label]="(mode() === 'holdings' ? 'Holdings' : 'Securities') | uiText">
+          <thead><tr>
+            @for (column of columns; track column.sort) {
+              @let direction = sortDirection(column.sort);
+              <th scope="col" [attr.aria-sort]="direction">
+                <button type="button" class="sort-button" (click)="sortBy(column.sort)"
+                  [title]="'Sort by {{column}}' | uiText:{column: (column.label | uiText)}">
+                  {{ column.label | uiText }}
+                  <i class="pi" [class.pi-sort-alt]="!direction" [class.pi-arrow-up]="direction === 'ascending'"
+                    [class.pi-arrow-down]="direction === 'descending'" aria-hidden="true"></i>
+                </button>
+              </th>
+            }
+            @if (mode() === 'holdings') {
+              <th scope="col" class="numeric">{{ 'Shares' | uiText }}</th>
+              <th scope="col" class="numeric">{{ 'Latest price' | uiText }}</th>
+              <th scope="col">{{ 'Price date' | uiText }}</th>
+              <th scope="col" class="numeric">{{ 'Market value' | uiText }}</th>
+            } @else {
+              <th scope="col">{{ 'WKN' | uiText }}</th>
+            }
+          </tr></thead>
+          <tbody>
+            @for (row of result.rows; track rowId(row)) {
+              <tr>
+                <td class="name-cell"><a [routerLink]="['/workspaces', workspaceId(), 'securities', rowId(row)]"
+                  [queryParams]="{returnTo: returnUrl()}">{{ row.name }}</a></td>
+                <td>{{ row.tickerSymbol ?? '—' }}</td>
+                <td>{{ row.isin ?? '—' }}</td>
+                <td>{{ row.currency }}</td>
+                @if ('securityId' in row) {
+                  <td class="numeric">{{ formatShares(row.totalShares) }}</td>
+                  <td class="numeric">{{ row.latestPrice ? formatMoney(row.latestPrice, 8) : '—' }}</td>
+                  <td>{{ row.priceDate | uiDate }}</td>
+                  <td class="numeric">{{ formatMoney(row.currentMarketValue) }}</td>
+                } @else {
+                  <td>{{ row.wkn ?? '—' }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <div class="pagination" aria-live="polite">
+      <button pButton type="button" severity="secondary" [disabled]="loading() || result.page === 0"
+        (click)="goTo(result.page - 1)">{{ '← Previous' | uiText }}</button>
+      <span>{{ 'Page' | uiText }} {{ result.totalPages ? result.page + 1 : 0 }} {{ 'of' | uiText }}
+        {{ result.totalPages }} · {{ result.totalElements }} {{ 'matches' | uiText }}</span>
+      <button pButton type="button" severity="secondary" [disabled]="loading() || result.page + 1 >= result.totalPages"
+        (click)="goTo(result.page + 1)">{{ 'Next →' | uiText }}</button>
+    </div>
+  }
+</div>

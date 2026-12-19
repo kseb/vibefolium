@@ -1,0 +1,11 @@
+:host { display: block; }
+.tree-node { border-top: 1px solid #e2e7e3; }
+summary { display: grid; grid-template-columns: minmax(210px, 1.7fr) repeat(3, minmax(150px, .9fr)); gap: 12px; align-items: center; padding: 12px 8px; list-style-position: outside; }
+.node-name { display: inline-flex; align-items: center; gap: 9px; padding: 0; border: 0; color: #214c36; background: none; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.color { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 3px; }
+.children { margin-left: 24px; border-left: 2px solid #e5ebe6; padding-left: 10px; }
+.negative { color: #a34343; }
+@media (max-width: 760px) { summary { min-width: 760px; } }
+
+.allocation-value { display: flex; flex-direction: column; gap: 4px; }
+.allocation-value small { font-size: .75rem; }

@@ -1,0 +1,40 @@
+<section class="shares-correction" [attr.aria-label]="('Correct quantity' | uiText)">
+  <h3>{{ ('Correct quantity' | uiText) }}</h3>
+  @if (!preview()) {
+    <form (ngSubmit)="review()">
+      <p class="current-quantity">{{ ('Current quantity:' | uiText) }} {{ formatShares(currentShares()) }}</p>
+      <fieldset [disabled]="busy()">
+        <label>{{ ('Correct quantity' | uiText) }} <input pInputText name="shares" type="number" step="any" min="0" [(ngModel)]="correctedShares" required>
+        </label>
+        <label>{{ ('Reason' | uiText) }} <small>{{ ('(optional)' | uiText) }}</small>
+          <input pInputText name="reason" type="text" [(ngModel)]="reason" maxlength="2000">
+        </label>
+      </fieldset>
+      <div appActions class="correction-actions">
+        <button pButton type="submit" [disabled]="busy()">{{ busy() ? ('Previewing…' | uiText) : ('Preview correction' | uiText) }}</button>
+        <button pButton severity="secondary" type="button" (click)="cancelled.emit()" [disabled]="busy()">{{ ('Cancel' | uiText) }}</button>
+      </div>
+    </form>
+  } @else if (preview(); as result) {
+    <div class="preview" role="region" [attr.aria-label]="('Correction preview' | uiText)">
+      <dl>
+        <div><dt>{{ ('Security' | uiText) }}</dt><dd>{{ result.securityName }}</dd></div>
+        <div><dt>{{ ('Date' | uiText) }}</dt><dd>{{ result.transactionDate }}</dd></div>
+        <div><dt>{{ ('Type' | uiText) }}</dt><dd>{{ result.transactionType }}</dd></div>
+        <div><dt>{{ ('Current quantity' | uiText) }}</dt><dd>{{ formatShares(result.currentShares) }}</dd></div>
+        <div><dt>{{ ('Corrected quantity' | uiText) }}</dt><dd>{{ formatShares(result.proposedShares) }}</dd></div>
+        <div><dt>{{ ('Current calculated holding' | uiText) }}</dt><dd>{{ formatShares(result.holdingBefore) }}</dd></div>
+        <div><dt>{{ ('Projected holding' | uiText) }}</dt><dd>{{ formatShares(result.holdingAfter) }}</dd></div>
+      </dl>
+      @if (result.holdingBecomesZero) {
+        <p class="notice">{{ ('The projected holding becomes zero; this position will be closed.' | uiText) }}</p>
+      }
+      <p class="confirm-wording">{{ ('This changes the quantity of an existing historical transaction. The transaction identity, date, amount and source remain unchanged.' | uiText) }}</p>
+      <div appActions class="correction-actions">
+        <button pButton type="button" class="primary" [disabled]="busy()" (click)="confirm()">{{ busy() ? ('Saving…' | uiText) : ('Confirm correction' | uiText) }}</button>
+        <button pButton severity="secondary" type="button" (click)="back()" [disabled]="busy()">{{ ('Back' | uiText) }}</button>
+      </div>
+    </div>
+  }
+  @if (error()) { <div class="correction-error" role="alert"><app-ui-error [message]="error()" /></div> }
+</section>

@@ -1,0 +1,346 @@
+<main class="batch-shell">
+  <header appPageHeader>
+    <h1>{{ 'Import CSV transactions' | uiText }}</h1>
+  </header>
+
+  @if (error()) { <div class="error" role="alert"><app-ui-error [message]="error()" /></div> }
+  @if (mappingPending()) {
+    <p class="hint" role="status">{{ (state() === 'working' ? 'Applying mapping changes…' : 'Mapping changes have not been applied.') | uiText }}</p>
+  }
+  @if (state() === 'starting') { <p appState>{{ 'Preparing…' | uiText }}</p> }
+
+  @if (batch(); as data) {
+    @if (state() !== 'result') {
+      <section class="card">
+        <app-file-dropzone label="CSV files" accept=".csv,text/csv" [files]="selectedFiles()" (filesChange)="selectedFiles.set($event)" [disabled]="mappingPending() || state() !== 'editing'" />
+        <div appActions class="upload-actions">
+          <button pButton type="button" [disabled]="mappingPending() || state() !== 'editing' || !selectedFiles().length" (click)="addFile()">
+            {{ (data.files.length || selectedFiles().length > 1 ? 'Add files' : 'Create preview') | uiText }}
+          </button>
+        </div>
+        <details class="import-settings">
+          <summary>{{ 'Import settings' | uiText }}</summary>
+          @if (profiles().length) {
+            <label>{{ 'Import profile' | uiText }}<select [disabled]="state() !== 'editing'" [ngModel]="selectedProfileId()" (ngModelChange)="chooseAddProfile($event)">
+              <option value="">{{ 'Detect automatically' | uiText }}</option>
+              @for (profile of profiles(); track profile.id) { <option [value]="profile.id" [disabled]="profile.status !== 'ACTIVE'">{{ profile.name }}{{ profile.status === 'ACTIVE' ? '' : (' — target unavailable' | uiText) }}</option> }
+            </select></label>
+          }
+          @if (selectedAddProfile(); as profile) {
+            <p class="profile-summary"><strong>{{ profile.name }}</strong> {{ ('· Target:' | uiText) }} {{ profile.targetAccountName ?? profile.targetPortfolioName ?? ('Unavailable' | uiText) }}
+              {{ ('· Skip rows:' | uiText) }} {{ profile.skipRows }} {{ ('· Skip end:' | uiText) }} {{ profile.skipTrailingRows }} {{ ('· Mapped fields:' | uiText) }} {{ profile.columns.length }}</p>
+          }
+          <details><summary>{{ ('Create destination account' | uiText) }}</summary>
+            <div class="add-grid"><label>{{ ('Name' | uiText) }}<input [ngModel]="newAccountName()" (ngModelChange)="newAccountName.set($event)" /></label>
+              <label>{{ ('Currency' | uiText) }}<input maxlength="3" [ngModel]="newAccountCurrency()" (ngModelChange)="newAccountCurrency.set($event.toUpperCase())" /></label>
+              <label>{{ ('Opening balance (optional)' | uiText) }}<input pInputText type="number" step="0.01" [ngModel]="openingBalance()" (ngModelChange)="openingBalance.set($event)" /></label>
+              <label>{{ ('Opening balance as of' | uiText) }}<input type="date" [ngModel]="openingBalanceDate()" (ngModelChange)="openingBalanceDate.set($event)" /></label>
+              <button [disabled]="mappingPending()" pButton severity="secondary" type="button" class="secondary" (click)="createAccount()">{{ ('Create for batch' | uiText) }}</button></div>
+          </details>
+          @if (data.accounts.length) { <details><summary>{{ ('Create investment portfolio' | uiText) }}</summary>
+            <div class="add-grid"><label>{{ ('Name' | uiText) }}<input [ngModel]="newPortfolioName()" (ngModelChange)="newPortfolioName.set($event)" /></label>
+              <label>{{ ('Reference account' | uiText) }}<select [ngModel]="newPortfolioAccountId()" (ngModelChange)="newPortfolioAccountId.set($event)"><option value="">{{ ('Select…' | uiText) }}</option>@for (account of data.accounts; track account.id) { <option [value]="account.id">{{ account.name }}</option> }</select></label>
+              <button [disabled]="mappingPending()" pButton severity="secondary" type="button" class="secondary" (click)="createPortfolio()">{{ ('Create for batch' | uiText) }}</button></div>
+          </details> }
+        </details>
+        @if (data.openingBalances?.length) { <div class="profile-summary"><strong>{{ ('Opening balances' | uiText) }}</strong>@for (opening of data.openingBalances ?? []; track opening.accountId) { <span> · {{ opening.accountName }}: {{ opening.amount | uiMoney }} {{ ('as of' | uiText) }} {{ opening.effectiveDate | uiDate }}</span> }</div> }
+      </section>
+
+      @for (file of data.files; track file.importSessionId) {
+        <section class="card file-card">
+          <div class="section-heading"><div><h2>{{ file.fileName }}</h2><p>{{ file.accountName || file.portfolioName || ('Choose a destination' | uiText) }}
+            @if (file.accountName && file.accountCurrency) { · {{ file.accountCurrency }} }
+            @if (file.accountName && file.portfolioName) { · {{ file.portfolioName }} }</p></div>
+            <button [disabled]="mappingPending()" pButton class="danger" type="button" (click)="removeFile(file.importSessionId)">{{ ('Remove' | uiText) }}</button></div>
+          @if (file.effectiveErrors.length) { <app-preview-page [items]="file.effectiveErrors" [label]="'Error' | uiText" #errorPage><ul class="error">@for (message of errorPage.visible(); track $index) { <li>{{ message }}</li> }</ul></app-preview-page> }
+          <details class="import-settings" [open]="file.preview.mappingRequired || file.effectiveErrors.length > 0">
+            <summary>{{ 'Import settings' | uiText }}</summary>
+          <div class="file-profile">
+            @if (file.preview.profileDetection; as detection) {
+              <div class="profile-summary">
+                @if (detection.status === 'AUTO_SELECTED') { <strong>{{ profileName(detection.selectedProfileId) }} {{ ('detected ✓' | uiText) }}</strong> {{ ('· applied automatically ·' | uiText) }} {{ (detection.confidence! * 100).toFixed(0) }}% }
+                @else if (detection.status === 'AMBIGUOUS' || detection.status === 'SUGGESTED') { <strong>{{ ('Possible profiles:' | uiText) }}</strong>
+                  @for (candidate of detection.candidates; track candidate.profileId) { @if (candidate.compatibility !== 'INCOMPATIBLE') { <button [disabled]="mappingPending()" pButton severity="secondary" type="button" class="secondary" (click)="applyDetectedCandidate(file, candidate.profileId)">{{ candidate.profileName }} {{ (candidate.confidence * 100).toFixed(0) }}%</button> } }
+                } @else { <strong>{{ ('No matching profile.' | uiText) }}</strong>  {{ ('Configure manually.' | uiText) }} }
+              </div>
+            }
+            <label>{{ ('Import profile' | uiText) }}<select [disabled]="mappingPending()" [ngModel]="fileProfiles()[file.importSessionId] || ''" (ngModelChange)="applyFileProfile(file, $event)">
+              <option value="">{{ ('No profile / temporary configuration' | uiText) }}</option>
+              @for (profile of profiles(); track profile.id) { <option [value]="profile.id" [disabled]="profile.status !== 'ACTIVE'">{{ profile.name }}</option> }
+            </select></label>
+            <button pButton severity="secondary" type="button" class="secondary" [disabled]="mappingPending() || file.preview.errorCount > 0" (click)="saveFileProfile(file)">{{ ('Save as profile' | uiText) }}</button>
+            <button pButton severity="secondary" type="button" class="secondary" [disabled]="mappingPending() || !fileProfiles()[file.importSessionId] || file.preview.errorCount > 0" (click)="updateFileProfile(file)">{{ ('Update profile explicitly' | uiText) }}</button>
+          </div>
+          <div class="config-grid">
+            @if (file.preview.modes.length > 1) {
+              <label>{{ ('CSV format' | uiText) }}
+                <select [disabled]="state() !== 'editing' || mappingPending()" [ngModel]="file.preview.importType" (ngModelChange)="updateFileSelection(file, 'importType', $event)">
+                  @for (mode of file.preview.modes; track mode.code) {
+                    <option [value]="mode.code">{{ mode.label | uiText }}</option>
+                  }
+                </select>
+              </label>
+            }
+            @if (!fixedMapping(file.preview)) {
+            <label>{{ ('Ignore rows at beginning' | uiText) }}<input [disabled]="state() !== 'editing' && !mappingPending()" pInputText type="number" min="0" step="1" [value]="file.preview.skipRows" (change)="updateSkipRows(file, $event)" /></label>
+            <label>{{ ('Ignore rows at end' | uiText) }}<input [disabled]="state() !== 'editing' && !mappingPending()" pInputText type="number" min="0" step="1" [value]="file.preview.skipTrailingRows" (change)="updateSkipTrailingRows(file, $event)" /></label>
+            <label>{{ ('Delimiter' | uiText) }}<select [disabled]="state() !== 'editing' && !mappingPending()" [ngModel]="file.preview.delimiter" (ngModelChange)="updateFileSelection(file, 'delimiter', $event)">
+              <option value=",">{{ ('Comma' | uiText) }}</option><option value=";">{{ ('Semicolon' | uiText) }}</option><option value="TAB">{{ ('Tab' | uiText) }}</option>
+            </select></label>
+            }
+            <label>{{ ('Account' | uiText) }}<select [disabled]="state() !== 'editing' && !mappingPending()" [ngModel]="file.preview.accountId ?? ''" (ngModelChange)="updateFileSelection(file, 'accountId', $event)">
+              <option value="">{{ ('Select account…' | uiText) }}</option>
+              @for (account of data.accounts; track account.id) { <option [value]="account.id">{{ account.name }}</option> }
+            </select></label>
+            <label>{{ ('Portfolio' | uiText) }}<select [disabled]="state() !== 'editing' && !mappingPending()" [ngModel]="file.preview.portfolioId ?? ''" (ngModelChange)="updateFileSelection(file, 'portfolioId', $event)">
+              <option value="">{{ ('None' | uiText) }}</option>@for (portfolio of data.portfolios; track portfolio.id) { <option [value]="portfolio.id">{{ portfolio.name }}</option> }
+            </select></label>
+          </div>
+          @if (file.preview.targetDetection?.accountReason; as reason) {
+            <small>{{ reason | uiText }}</small>
+          }
+          @if (file.preview.targetDetection?.portfolioReason; as reason) {
+            <small>{{ reason | uiText }}</small>
+          }
+          @if (!fixedMapping(file.preview)) {
+            <label class="amount-semantics">{{ ('Meaning of the CSV amount' | uiText) }} <select [disabled]="state() !== 'editing' && !mappingPending()" [ngModel]="file.preview.amountSemantics ?? 'AMOUNT_IS_FINAL'" (ngModelChange)="updateFileSemantics(file, $event)">
+                <option value="AMOUNT_IS_FINAL">{{ ('Actual booked amount (charges already taken into account)' | uiText) }}</option>
+                <option value="AMOUNT_EXCLUDES_CHARGES">{{ ('Amount before fees and taxes' | uiText) }}</option>
+              </select>
+              <small>{{ ('Fees and taxes from the same CSV row stay on the transaction.' | uiText) }}</small>
+            </label>
+          }
+          @if (file.preview.amountDetection; as detection) {
+            <div class="detection">
+              <strong>{{ ('Amount detection: ' + detection.status | uiText) }}</strong>
+              @for (evidence of detection.evidence; track evidence.sourceRow) {
+                <span>{{ ('Row' | uiText) }} {{ evidence.sourceRow }}:
+                  {{ ('Gross amount' | uiText) }} {{ evidence.grossAmount | uiMoney }}
+                  @if (evidence.semantics === 'AMOUNT_IS_FINAL') {
+                    {{ evidence.cashDebit ? '+' : '−' }} {{ ('Fees' | uiText) }} {{ evidence.fees | uiMoney }}
+                    {{ evidence.cashDebit ? '+' : '−' }} {{ ('Taxes' | uiText) }} {{ evidence.taxes | uiMoney }}
+                  }
+                  = {{ ('CSV amount' | uiText) }} {{ evidence.csvAmount | uiMoney }}
+                  @if (evidence.semantics === 'AMOUNT_EXCLUDES_CHARGES') {
+                    · {{ ('Fees' | uiText) }} {{ evidence.fees | uiMoney }}, {{ ('Taxes' | uiText) }} {{ evidence.taxes | uiMoney }}
+                  }
+                  ({{ evidence.semantics === 'AMOUNT_IS_FINAL' ? ('Charges already taken into account' | uiText) : ('Before charges' | uiText) }})
+                </span>
+              }
+            </div>
+          }
+          @if (file.preview.sourceColumns.length) {
+          <div class="table-wrap"><table><thead><tr><th>{{ ('CSV column' | uiText) }}</th><th>{{ ('Samples' | uiText) }}</th><th>{{ ('PP field' | uiText) }}</th><th>{{ ('Format' | uiText) }}</th></tr></thead><tbody>
+            @for (column of file.preview.sourceColumns; track column.columnIndex) {
+              <tr><td>{{ column.header }}</td><td>@if (!column.samples.length) {  — } @else { <div class="sample-values">@for (sample of column.samples; track $index) { <span>{{ sample }}</span> }</div> }</td><td><select [disabled]="state() !== 'editing' && !mappingPending()" [ngModel]="column.targetField ?? ''" (ngModelChange)="updateColumn(file, column.columnIndex, $event)">
+                <option value="">{{ ('Ignore' | uiText) }}</option>@for (field of file.preview.targetFields; track field.code) { <option [value]="field.code">{{ field.name }}{{ field.required ? ' *' : '' }}</option> }
+              </select></td><td>
+                @if (fieldKind(file.preview, column) === 'AMOUNT') {
+                  <label>{{ ('Decimal separator' | uiText) }}<select [disabled]="state() !== 'editing' && !mappingPending()" [ngModel]="column.decimalSeparator ?? '.'" (ngModelChange)="updateDecimal(file, column.columnIndex, $event)"><option value=",">{{ ('Comma (,)' | uiText) }}</option><option value=".">{{ ('Point (.)' | uiText) }}</option></select></label>
+                } @else if (fieldKind(file.preview, column) === 'ENUM') {
+                  <a [href]="'#csv-types-' + file.importSessionId + '-' + column.columnIndex">{{ ('Edit transaction types below' | uiText) }}</a>
+                } @else {  — }
+              </td></tr>
+            }
+          </tbody></table></div>
+          }
+          @for (column of file.preview.sourceColumns; track column.columnIndex) {
+            @if (column.typeMappings.length) {
+                  <section class="source-type-mappings" [id]="'csv-types-' + file.importSessionId + '-' + column.columnIndex" [attr.aria-label]="'Transaction type mapping' | uiText">
+                    <h3>{{ ('Transaction type mapping' | uiText) }} · {{ column.header }}</h3>
+                    @for (value of column.typeValues ?? []; track value.sourceValue) {
+                      <div class="source-type-row">
+                        <strong>{{ value.sourceValue || ('Empty CSV value' | uiText) }}</strong>
+                        <small>{{ value.sourceRows.length }} {{ ('Rows' | uiText) }}: {{ value.sourceRows.join(', ') }}</small>
+                        <label>{{ ('Portfolio Performance transaction type' | uiText) }}
+                          <select [disabled]="state() !== 'editing' && !mappingPending()" [ngModel]="value.selectedTargetType ?? ''"
+                            (ngModelChange)="updateExactType(file, column.columnIndex, value.sourceValue, $event)">
+                            <option value="">{{ ('Detect automatically' | uiText) }}</option>
+                            @for (option of column.typeMappings; track option.targetType) {
+                              <option [value]="option.targetType">{{ option.label | uiText }}</option>
+                            }
+                          </select>
+                        </label>
+                        @if (value.selectedTargetType; as code) {
+                          <p class="type-help">{{ typeOption(column, code)?.description ?? '' | uiText }}</p>
+                        } @else {
+                          @for (resolved of resolvedTypeEntries(value.resolvedTypeCounts); track resolved[0]) {
+                            <p class="type-help"><strong>@if (typeOption(column, resolved[0]); as option) { {{ option.label | uiText }} }
+                                @else { {{ resolved[0] | uiCode }} } ({{ resolved[1] }})</strong>
+                              {{ typeOption(column, resolved[0])?.description ?? '' | uiText }}</p>
+                          }
+                        }
+                      </div>
+                    }
+                    <details class="type-guide"><summary>{{ ('Transaction types explained' | uiText) }}</summary>
+                      <dl>@for (option of column.typeMappings; track option.targetType) {
+                        <dt>{{ option.label | uiText }}</dt><dd>{{ option.description ?? '' | uiText }}</dd>
+                      }</dl>
+                    </details>
+                    <details class="advanced-type-mappings"><summary>{{ ('Advanced: matching patterns' | uiText) }}</summary>
+                      <p class="type-help">{{ ('Exact value selections take priority over matching patterns. Automatic recognition handles other values.' | uiText) }}</p>
+                      @for (mapping of column.typeMappings; track mapping.targetType) {
+                        <label class="type-map"><span>{{ mapping.label | uiText }}</span>
+                          <textarea [disabled]="state() !== 'editing' && !mappingPending()" rows="2" [value]="mapping.csvValue" (input)="updateType(file, column.columnIndex, mapping.targetType, $event)"></textarea>
+                        </label>
+                      }
+                    </details>
+                  </section>
+            }
+          }
+          </details>
+          @if (file.preview.identifierFindings.length) {
+            <div class="identifier-detection"><strong>{{ ('Identifiers detected in text' | uiText) }}</strong>
+              <app-preview-page [items]="file.preview.identifierFindings" [label]="'Identifiers detected in text' | uiText" #identifierPage>
+              @for (finding of identifierPage.visible(); track finding.sourceRow) {
+                <div class="identifier-row" [class.ambiguous-identifier]="finding.status === 'AMBIGUOUS'">
+                  <span>{{ ('Row' | uiText) }} {{ finding.sourceRow }}</span>
+                  @if (finding.candidates.length > 1) {
+                    <select [disabled]="state() !== 'editing' && !mappingPending()" aria-label="Select security identifier for row {{ finding.sourceRow }}" [ngModel]="finding.selectedCandidateId ?? ''" (ngModelChange)="selectIdentifier(file, finding.sourceRow, $event)">
+                      <option value="">{{ ('Select the correct security…' | uiText) }}</option>
+                      @for (candidate of finding.candidates; track candidate.candidateId) { <option [value]="candidate.candidateId">{{ candidate.wkn ? 'WKN ' + candidate.wkn : '' }}{{ candidate.wkn && candidate.isin ? ' · ' : '' }}{{ candidate.isin ? 'ISIN ' + candidate.isin : '' }}</option> }
+                    </select>
+                    @if (finding.status === 'SELECTED') { <small>{{ ('selected' | uiText) }}</small> }
+                  } @else {
+                    @for (candidate of finding.candidates; track candidate.candidateId) { @if (candidate.candidateId === finding.selectedCandidateId) {
+                      @if (candidate.wkn) { <span class="identifier-chip">{{ ('WKN' | uiText) }} {{ candidate.wkn }}</span> }
+                      @if (candidate.isin) { <span class="identifier-chip">{{ ('ISIN' | uiText) }} {{ candidate.isin }}</span> }
+                      <small>{{ ('from' | uiText) }} {{ candidate.sourceHeader }} · {{ finding.status === 'SELECTED' ? ('selected' | uiText) : ('detected automatically' | uiText) }}</small>
+                    } }
+                  }
+                  @if (finding.executionCorrelationRequired) {
+                    @if (securityCorrelation(data, file, finding.sourceRow); as correlation) {
+                      <span class="derived-shares resolved">{{ ('Shares' | uiText) }} {{ correlation.shares }} ← {{ correlation.executionFileName }}{{ (', row' | uiText) }} {{ correlation.executionRow }} ({{ correlation.sharesSourceHeader }})</span>
+                    } @else {
+                      <span class="derived-shares pending">{{ ('Shares — awaiting a matching execution row' | uiText) }}</span>
+                    }
+                  }
+                  <details><summary>{{ ('Context' | uiText) }}</summary><p>{{ finding.candidates[0].excerpt }}</p></details>
+                </div>
+              }
+            </app-preview-page>
+            </div>
+          }
+          @if (data.files.length === 1) {
+            <div class="file-review">
+              @if (typeCountEntries(file.preview).length) {
+                <p class="type-summary">
+                  @for (entry of typeCountEntries(file.preview); track entry[0]) {
+                    <span class="type-count">{{ entry[1] }} {{ entry[0] }}</span>
+                  }
+                </p>
+              }
+              @if (file.preview.transferCandidates.length) {
+                <div class="detection"><strong>{{ ('Internal transfer detection' | uiText) }}</strong>
+                  <app-preview-page [items]="file.preview.transferCandidates" [label]="'Internal transfer detection' | uiText" #fileTransfers>
+                  @for (candidate of fileTransfers.visible(); track candidate.id) {
+                    <span [class.configuration-error]="candidate.confidenceLevel === 'AMBIGUOUS'">
+                      {{ candidate.confidenceLevel === 'AMBIGUOUS' ? ('Ambiguous transfer candidate' | uiText) : ('Internal transfer detected' | uiText) }} ·
+                      {{ candidate.sourceAccountName }} → {{ candidate.destinationAccountName }} ·
+                      {{ candidate.amount | uiMoney }}
+                      @if (candidate.sourceRow === 0) { · {{ candidate.sourceFileName | uiText }} · {{ candidate.sourceDateTime | uiDate }} }
+                      @if (candidate.destinationRow === 0) { · {{ candidate.destinationFileName | uiText }} · {{ candidate.destinationDateTime | uiDate }} }
+                    </span>
+                  }
+                  </app-preview-page>
+                  <small>{{ ('High-confidence unique matches are linked on confirmation. Ambiguous candidates remain separate.' | uiText) }}</small>
+                </div>
+              }
+              @if (file.preview.items.length) {
+                <app-preview-page [items]="file.preview.items" [label]="file.fileName" #fileItems><div class="table-wrap"><table class="preview-table">
+                  <thead><tr><th>{{ ('Row' | uiText) }}</th><th>{{ ('Status' | uiText) }}</th><th>{{ ('Date' | uiText) }}</th><th>{{ ('Type' | uiText) }}</th><th>{{ ('Security' | uiText) }}</th><th class="numeric">{{ ('Shares' | uiText) }}</th><th class="numeric">{{ ('Amount' | uiText) }}</th><th class="numeric">{{ ('Fees' | uiText) }}</th><th class="numeric">{{ ('Taxes' | uiText) }}</th><th>{{ ('Destination' | uiText) }}</th><th>{{ ('Message' | uiText) }}</th></tr></thead>
+                  <tbody>@for (item of fileItems.visible(); track $index) {
+                    <tr [class]="item.status.toLowerCase()"><td>{{ item.sourceRow || file.fileName }}</td><td><span class="status">{{ item.status | uiCode }}</span></td><td>{{ item.dateTime | uiDate }}</td><td>{{ item.transactionType | uiCode }}</td><td>{{ item.securityName ?? '—' }} @if (item.securityAction === 'CREATE') { <small>{{ ('Will create security' | uiText) }}</small> }</td><td>{{ item.shares ?? '—' }}</td><td>{{ item.amount | uiMoney }}</td><td>{{ item.fees | uiMoney }}</td><td>{{ item.taxes | uiMoney }}</td><td>{{ item.accountName ?? item.portfolioName ?? '—' }}</td><td>{{ item.messages.join(' · ') || '—' }}</td></tr>
+                  }</tbody>
+                </table></div></app-preview-page>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @if (data.files.length > 1) {
+        <section class="card">
+          <h2>{{ 'Review import' | uiText }}</h2>
+          <details class="import-settings">
+            <summary>{{ 'Transfer settings' | uiText }}</summary>
+            <label>{{ 'Date tolerance (days)' | uiText }}
+              <input pInputText type="number" min="0" max="31" step="1" [disabled]="state() !== 'editing' || mappingPending()" [value]="data.dateToleranceDays" (change)="updateTolerance($event)" />
+            </label>
+          </details>
+          @if (!data.analyzed) {
+            <p>{{ 'Create a preview to review bookings and possible transfers.' | uiText }}</p>
+          }
+          @if (data.analyzed) {
+          @if (data.securityCorrelations?.length) {
+            <div class="detection"><strong>{{ ('Merged security executions' | uiText) }}</strong>
+              <app-preview-page [items]="data.securityCorrelations ?? []" [label]="'Merged security executions' | uiText" #correlationsPage>
+              @for (correlation of correlationsPage.visible(); track correlation.eventId) {
+                <span>{{ correlation.executionFileName }} {{ ('row' | uiText) }} {{ correlation.executionRow }} + {{ correlation.cashFileName }} {{ ('row' | uiText) }} {{ correlation.cashRow }} {{ ('→ one BUY · Shares' | uiText) }} {{ correlation.shares }} {{ ('from' | uiText) }} {{ correlation.sharesSourceHeader }} · {{ (correlation.confidence * 100).toFixed(0) }}%</span>
+              }
+              <details><summary>{{ ('Correlation evidence' | uiText) }}</summary>@for (correlation of correlationsPage.visible(); track correlation.eventId) { <p>{{ correlation.securityIdentifier }}: {{ correlation.reasons.join(' · ') }}</p> }</details></app-preview-page>
+            </div>
+          }
+          @if (!data.transferCandidates.length) { <p class="empty">{{ ('No possible internal transfers were found. Valid rows can still be imported separately.' | uiText) }}</p> }
+          @else { <app-preview-page [items]="data.transferCandidates" [label]="'Review transfer candidates' | uiText" #transferPage><div class="table-wrap"><table><thead><tr><th>{{ ('Source' | uiText) }}</th><th>{{ ('Destination' | uiText) }}</th><th class="numeric">{{ ('Amount' | uiText) }}</th><th>{{ ('Confidence' | uiText) }}</th><th>{{ ('Reasons' | uiText) }}</th><th>{{ ('Decision' | uiText) }}</th></tr></thead><tbody>
+            @for (candidate of transferPage.visible(); track candidate.id) {
+              <tr [class.ambiguous]="candidate.confidenceLevel === 'AMBIGUOUS'"><td>{{ candidate.sourceAccountName }}<small>{{ candidate.sourceFileName | uiText }}{{ candidate.sourceRow ? ' ' + ('· row' | uiText) + ' ' + candidate.sourceRow : '' }} · {{ candidate.sourceDateTime | uiDate }}</small></td>
+                <td>{{ candidate.destinationAccountName }}<small>{{ candidate.destinationFileName | uiText }}{{ candidate.destinationRow ? ' ' + ('· row' | uiText) + ' ' + candidate.destinationRow : '' }} · {{ candidate.destinationDateTime | uiDate }}</small></td>
+                <td>{{ candidate.amount | uiMoney }}</td><td><strong>{{ candidate.confidenceLevel | uiCode }}</strong><small>{{ candidate.confidence * 100 }}%</small></td>
+                <td>{{ candidate.reasons.join(' · ') }}</td><td><select [ngModel]="candidate.decision" [disabled]="mappingPending() || candidate.existingDuplicate" (ngModelChange)="decide(candidate.id, $event)"><option value="TRANSFER">{{ ('Create transfer' | uiText) }}</option><option value="SEPARATE">{{ ('Import separately' | uiText) }}</option><option value="IGNORE">{{ ('Ignore suggestion' | uiText) }}</option></select></td></tr>
+            }
+          </tbody></table></div></app-preview-page> }
+          <h3>{{ ('Normalized transactions (' | uiText) }}{{ data.normalizedItems.length }})</h3>
+          <app-preview-page [items]="data.normalizedItems" [label]="'Normalized transactions' | uiText" #normalizedPage><div class="table-wrap"><table><thead><tr><th>{{ ('File / row' | uiText) }}</th><th>{{ ('Account' | uiText) }}</th><th>{{ ('Date' | uiText) }}</th><th>{{ ('Type' | uiText) }}</th><th class="numeric">{{ ('Shares' | uiText) }}</th><th class="numeric">{{ ('Amount' | uiText) }}</th><th>{{ ('Status' | uiText) }}</th></tr></thead><tbody>
+            @for (item of normalizedPage.visible(); track item.id) { <tr><td>{{ item.fileName }} @if (item.sourceRow) { · {{ item.sourceRow }} }</td><td>{{ item.accountName }}</td><td>{{ item.dateTime | uiDate }}</td><td>{{ item.transactionType | uiCode }} @if (batchIdentifierFinding(data, item); as finding) { <span class="identifier-inline">@for (candidate of finding.candidates; track candidate.candidateId) { @if (candidate.candidateId === finding.selectedCandidateId) { @if (candidate.wkn) { <span class="identifier-chip">{{ ('WKN' | uiText) }} {{ candidate.wkn }}</span> } @if (candidate.isin) { <span class="identifier-chip">{{ ('ISIN' | uiText) }} {{ candidate.isin }}</span> } } }</span> }</td><td>{{ normalizedShares(data, item) ?? '—' }}</td><td>{{ item.amount | uiMoney }}</td><td>{{ item.status | uiCode }}</td></tr> }
+          </tbody></table></div></app-preview-page>
+          }
+        </section>
+      }
+      @if (data.files.length > 0) {
+        <div class="batch-confirm-bar">
+          @if (data.errors.length > 0 && (data.files.length === 1 || data.analyzed)) {
+            <span>{{ 'Resolve the issues in the preview to continue.' | uiText }}</span>
+          }
+          <div appActions class="batch-confirm-buttons">
+            <button pButton severity="secondary" class="secondary" type="button" [disabled]="state() === 'confirming'"
+              (click)="cancel()">{{ 'Cancel import' | uiText }}</button>
+            @if (data.files.length > 1 && !data.analyzed) {
+              <button pButton type="button" [disabled]="mappingPending() || state() !== 'editing'" (click)="analyze()">
+                {{ (state() === 'working' ? 'Preparing…' : 'Create preview') | uiText }}
+              </button>
+            } @else {
+              <button pButton type="button" [disabled]="mappingPending() || state() !== 'editing' || data.errors.length > 0"
+                (click)="confirm()">{{ (state() === 'confirming' ? 'Importing…' : 'Confirm import') | uiText }}</button>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+
+  @if (state() === 'result' && result(); as imported) {
+    <section class="card result" appState>
+      <h2>{{ 'CSV import complete' | uiText }}</h2>
+      <div class="result-grid">
+        <span><strong>{{ imported.transactionsImported }}</strong> {{ 'economic events' | uiText }}</span>
+        @if (imported.transfersImported) { <span><strong>{{ imported.transfersImported }}</strong> {{ 'transfers' | uiText }}</span> }
+        @if (imported.duplicates) { <span><strong>{{ imported.duplicates }}</strong> {{ 'duplicates' | uiText }}</span> }
+        @if (imported.failed) { <span><strong>{{ imported.failed }}</strong> {{ 'failed' | uiText }}</span> }
+      </div>
+      @if (imported.coverage; as coverage) {
+        <details class="import-settings">
+          <summary>{{ 'Import details' | uiText }}</summary>
+          <p>{{ ('Source coverage:' | uiText) }} {{ coverage.dataRecords }} {{ ('data rows =' | uiText) }}
+            {{ coverage.imported }} {{ ('imported +' | uiText) }} {{ coverage.linkedAsTransfer }} {{ ('linked as transfer +' | uiText) }}
+            {{ coverage.duplicates }} {{ ('duplicates +' | uiText) }} {{ coverage.ignoredWithReason }} {{ ('ignored +' | uiText) }}
+            {{ coverage.unresolved }} {{ ('unresolved.' | uiText) }}</p>
+        </details>
+      }
+      <div appActions class="actions">
+        <a pButton severity="secondary" [outlined]="true" [routerLink]="['/workspaces', documentId, 'import']">{{ 'Import more files' | uiText }}</a>
+        <a pButton [routerLink]="['/workspaces', documentId, 'transactions']">{{ 'View transactions' | uiText }}</a>
+      </div>
+    </section>
+  }
+</main>

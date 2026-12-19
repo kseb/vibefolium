@@ -1,0 +1,396 @@
+PDFBox Version: 1.8.16
+Portfolio Performance Version: 0.60.2
+-----------------------------------------
+Kontoauszug
+Konto-Nr Konto/Depot-Nr. EUR
+IBAN DE00 0000 0000 0000 0000 00
+Herrn Nachname, VornameKontokorrentkonto
+Vorname Nachname
+Straße Datum 31.07.2010
+PLZ Ort Auszug-Nr  7Blatt-Nr  1 von  6
+ Betreuer Betreuer-Nachname, Betreuer-Vorname
+ Abteilung Honorarberater
+Telefon +49 (0) 911 249 299 10
+ 
+E-Mail Betreuer-Vorname.Betreuer-Nachname@quirinbank.de
+Buchungshinweise Buchungsdatum Valuta Umsatz
+Zins-/Dividendenzahlung, Ref: DZ-0000010614 02.07.2010 01.07.2010 36,76EUR
+GRS104003009 COCA COLA HELL.BOTT.EO-50
+DZ:361444
+Erträgniszahlung
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010615 02.07.2010 01.07.2010 -6,82 EUR
+GRS104003009 COCA COLA HELL.BOTT.EO-50
+KEST: 6,01 SOLI: 0,33
+KIST: 0,48
+DZ:361444
+Wertpapiere, Ref: AB-0000010616 16.07.2010 20.07.2010 5.791,31EUR
+DE000A0N62G0 ETFS MET.SEC.DZ07/UN.XAU
+O:000010759:1 Nom:64 Whg:EUR
+Verkauf  
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010617 16.07.2010 20.07.2010  -234,13 EUR
+DE000A0N62G0 ETFS MET.SEC.DZ07/UN.XAU  
+KEST: 206,28 SOLI: 11,35  
+KIST: 16,5  
+ 
+O:000010759:1
+ 
+ 
+Zins-/Dividendenzahlung, Ref: DZ-0000010618 30.07.2010 27.07.2010 99,60EUR
+ 
+US8740391003 TAIWAN SEMICON.MANU. ADR5
+ 
+DZ:368384
+ 
+Erträgniszahlung  
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010619  30.07.2010 27.07.2010 -6,93 EUR
+US8740391003 TAIWAN SEMICON.MANU. ADR5  
+KEST: 6,1 SOLI: 0,34  
+KIST: 0,49  
+DZ:368384  
+ 
+Rückvergütung Bestandsprovision, Ref: KA -0000010620 30.07.2010 30.07.2010 2,63EUR
+Bestand LU0140363002  
+ 
+Kickback für Monat 04/2010
+ 
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010621 30.07.2010 30.07.2010 2,03EUR
+ 
+Bestand LU0303756539
+Kickback für Monat 04/2010
+quirin bank AG Telefon +49 (0) 30 89 021-300 Aufsichtsratsvorsitzender: Vorstand:
+Kurfürstendamm 119 - 10711 Berlin Telefax +49 (0) 30 89 021-321 Holger Timm Karl Matthäus Schmidt
+Postfach 311105 - 10641 Berlin BLZ 10110600 Johannes Eismann
+Gerichtsstand: Berlin USt-Id. DE 1956 61729 Klaus-Gerd Kleversaat
+Handelsregister: Berlin-Charlottenb., HR B 87859 BIC BEFFDEB1XXX Stefan Spannagl
+Internet www.quirinbank.de
+KTO_AUSZ  0000#0000010609#0000010610  VJ2425428   (10) V 1.19.1.0
+Kontoauszug
+Konto-Nr Konto/Depot-Nr. EUR
+IBAN DE00 0000 0000 0000 0000 00
+Herrn Nachname, VornameKontokorrentkonto
+Vorname Nachname
+Straße Datum 31.07.2010
+PLZ Ort Auszug-Nr  7Blatt-Nr  2 von  6
+ Betreuer Betreuer-Nachname, Betreuer-Vorname
+ Abteilung Honorarberater
+Telefon +49 (0) 911 249 299 10
+ 
+E-Mail Betreuer-Vorname.Betreuer-Nachname@quirinbank.de
+Buchungshinweise Buchungsdatum Valuta Umsatz
+Rückvergütung Bestandsprovision, Ref: KA-0000010622 30.07.2010 30.07.2010 1,02EUR
+Bestand LU0075056555
+Kickback für Monat 04/2010
+Rückvergütung Bestandsprovision, Ref: KA-0000010623 30.07.2010 30.07.2010 0,85EUR
+Bestand LU0066902890
+Kickback für Monat 04/2010
+Rückvergütung Bestandsprovision, Ref: KA-0000010624 30.07.2010 30.07.2010 0,90EUR
+Bestand LU0121747215
+Kickback für Monat 04/2010
+Rückvergütung Bestandsprovision, Ref: KA-0000010625 30.07.2010 30.07.2010 3,12EUR
+Bestand DE0008490822  
+Kickback für Monat 04/2010  
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010626 30.07.2010 30.07.2010  4,78EUR
+Bestand LU0052750758  
+Kickback für Monat 04/2010  
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010627 30.07.2010 30.07.2 010 2,10EUR
+Bestand LU0303756539  
+ 
+Kickback für Monat 05/2010
+ 
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010628 30.07.2010 30.07.2010 2,59EUR
+ 
+Bestand LU0140363002
+ 
+Kickback für Monat 05/2010  
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010629  30.07.2010 30.07.2010 0,88EUR
+Bestand LU0121747215  
+Kickback für Monat 05/2010  
+ 
+Rückvergütung Bestandsprovision, Ref: KA-01 00010833 30.07.2010 30.07.2010 4,93EUR
+Bestand LU0052750758  
+Kickback für Monat 05/2010  
+ 
+Rückvergütung Bestandsprovisio n, Ref: KA-0000010630 30.07.2010 30.07.2010 0,98EUR
+ 
+Bestand LU0075056555
+ 
+Kickback für Monat 05/2010
+Flatrate, Ref: KA-0000010631 30.07.2010 30.07.2010 -75,00 EUR
+Gebühren 01.07.2010 - 30.07.2010
+quirin bank AG Telefon +49 (0) 30 89 021-300 Aufsichtsratsvorsitzender: Vorstand:
+Kurfürstendamm 119 - 10711 Berlin Telefax +49 (0) 30 89 021-321 Holger Timm Karl Matthäus Schmidt
+Postfach 311105 - 10641 Berlin BLZ 10110600 Johannes Eismann
+Gerichtsstand: Berlin USt-Id. DE 1956 61729 Klaus-Gerd Kleversaat
+Handelsregister: Berlin-Charlottenb., HR B 87859 BIC BEFFDEB1XXX Stefan Spannagl
+Internet www.quirinbank.de
+KTO_AUSZ  0000#0000010609#0000010610  VJ2425428   (10) V 1.19.1.0
+Kontoauszug
+Konto-Nr Konto/Depot-Nr. EUR
+IBAN DE00 0000 0000 0000 0000 00
+Herrn Nachname, VornameKontokorrentkonto
+Vorname Nachname
+Straße Datum 31.07.2010
+PLZ Ort Auszug-Nr  7Blatt-Nr  3 von  6
+ Betreuer Betreuer-Nachname, Betreuer-Vorname
+ Abteilung Honorarberater
+Telefon +49 (0) 911 249 299 10
+ 
+E-Mail Betreuer-Vorname.Betreuer-Nachname@quirinbank.de
+Buchungshinweise Buchungsdatum Valuta Umsatz
+Rückvergütung Bestandsprovision, Ref: KA-0000010632 30.07.2010 30.07.2010 0,89EUR
+Bestand LU0066902890
+Kickback für Monat 05/2010
+Rückvergütung Bestandsprovision, Ref: KA-0000010633 30.07.2010 30.07.2010 2,94EUR
+Bestand DE0008490822
+Kickback für Monat 05/2010
+Rückvergütung Bestandsprovision, Ref: KA-0000010634 30.07.2010 30.07.2010 4,83EUR
+Bestand LU0052750758
+Kickback für Monat 06/2010
+Rückvergütung Bestandsprovision, Ref: KA-0000010635 30.07.2010 30.07.2010 0,85EUR
+Bestand LU0121747215  
+Kickback für Monat 06/2010  
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010636 30.07.2010 30.07.2010  2,05EUR
+Bestand LU0303756539  
+Kickback für Monat 06/2010  
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010637 30.07.2010 30.07.2 010 2,61EUR
+Bestand DE0008490822  
+ 
+Kickback für Monat 06/2010
+ 
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010638 30.07.2010 30.07.2010 0,86EUR
+ 
+Bestand LU0066902890
+ 
+Kickback für Monat 06/2010  
+ 
+Rückvergütung Bestandsprovision, Ref: KA-0000010639  30.07.2010 30.07.2010 0,94EUR
+Bestand LU0075056555  
+Kickback für Monat 06/2010  
+ 
+Rückvergütung Bestandsprovision, Ref: KA-01 00010834 30.07.2010 30.07.2010 2,58EUR
+Bestand LU0140363002  
+Kickback für Monat 06/2010  
+ 
+Steuerbuchung Abgeltungsteuer,  Ref: H-0000010640 30.07.2010 30.07.2010 -0,73 EUR
+Steuern auf Kontoabschluss  
+ 
+KEST: 0,65 SOLI: 0,03
+KIST: 0,05
+K:0000010641
+quirin bank AG Telefon +49 (0) 30 89 021-300 Aufsichtsratsvorsitzender: Vorstand:
+Kurfürstendamm 119 - 10711 Berlin Telefax +49 (0) 30 89 021-321 Holger Timm Karl Matthäus Schmidt
+Postfach 311105 - 10641 Berlin BLZ 10110600 Johannes Eismann
+Gerichtsstand: Berlin USt-Id. DE 1956 61729 Klaus-Gerd Kleversaat
+Handelsregister: Berlin-Charlottenb., HR B 87859 BIC BEFFDEB1XXX Stefan Spannagl
+Internet www.quirinbank.de
+KTO_AUSZ  0000#0000010609#0000010610  VJ2425428   (10) V 1.19.1.0
+Kontoauszug
+Konto-Nr Konto/Depot-Nr. EUR
+IBAN DE00 0000 0000 0000 0000 00
+Herrn Nachname, VornameKontokorrentkonto
+Vorname Nachname
+Straße Datum 31.07.2010
+PLZ Ort Auszug-Nr  7Blatt-Nr  4 von  6
+ Betreuer Betreuer-Nachname, Betreuer-Vorname
+ Abteilung Honorarberater
+Telefon +49 (0) 911 249 299 10
+ 
+E-Mail Betreuer-Vorname.Betreuer-Nachname@quirinbank.de
+Buchungshinweise Buchungsdatum Valuta Umsatz
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010642 30.07.2010 30.07.2010 -3,77 EUR
+Steuern auf Kontoabschluss
+KEST: 3,32 SOLI: 0,18
+KIST: 0,27
+K:0000010643
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010644 30.07.2010 30.07.2010 -1,59 EUR
+Steuern auf Kontoabschluss
+KEST: 1,4 SOLI: 0,08
+KIST: 0,11
+K:0000010645
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010646 30.07.2010 30.07.2010 -0,28 EUR
+Steuern auf Kontoabschluss  
+KEST: 0,25 SOLI: 0,01  
+KIST: 0,02  
+K:0000010647
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010648 30.07.2010 30.07.2010  -0,24 EUR
+Steuern auf Kontoabschluss  
+ 
+KEST: 0,2 SOLI: 0,02
+ 
+KIST: 0,02
+ 
+K:0000010649
+ 
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010650 30.07.2010 30.07.2010 -1,33 EUR
+ 
+Steuern auf Kontoabschluss  
+KEST: 1,18 SOLI: 0,06  
+KIST: 0,09  
+K:0000010651
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010652 30.07.2010 30.07.2010 -0,19 EUR
+Steuern auf Kontoabschluss  
+KEST: 0,16 SOLI: 0,01  
+KIST: 0,02  
+ 
+K:0000010653
+ 
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010654 30.07.2010 30.07.2010 -0,65 EUR
+ 
+Steuern auf Kontoabschluss
+ 
+KEST: 0,58 SOLI: 0,03
+KIST: 0,04
+K:0000010655
+quirin bank AG Telefon +49 (0) 30 89 021-300 Aufsichtsratsvorsitzender: Vorstand:
+Kurfürstendamm 119 - 10711 Berlin Telefax +49 (0) 30 89 021-321 Holger Timm Karl Matthäus Schmidt
+Postfach 311105 - 10641 Berlin BLZ 10110600 Johannes Eismann
+Gerichtsstand: Berlin USt-Id. DE 1956 61729 Klaus-Gerd Kleversaat
+Handelsregister: Berlin-Charlottenb., HR B 87859 BIC BEFFDEB1XXX Stefan Spannagl
+Internet www.quirinbank.de
+KTO_AUSZ  0000#0000010609#0000010610  VJ2425428   (10) V 1.19.1.0
+Kontoauszug
+Konto-Nr Konto/Depot-Nr. EUR
+IBAN DE00 0000 0000 0000 0000 00
+Herrn Nachname, VornameKontokorrentkonto
+Vorname Nachname
+Straße Datum 31.07.2010
+PLZ Ort Auszug-Nr  7Blatt-Nr  5 von  6
+ Betreuer Betreuer-Nachname, Betreuer-Vorname
+ Abteilung Honorarberater
+Telefon +49 (0) 911 249 299 10
+ 
+E-Mail Betreuer-Vorname.Betreuer-Nachname@quirinbank.de
+Buchungshinweise Buchungsdatum Valuta Umsatz
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010656 30.07.2010 30.07.2010 -0,52 EUR
+Steuern auf Kontoabschluss
+KEST: 0,45 SOLI: 0,03
+KIST: 0,04
+K:0000010657
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010658 30.07.2010 30.07.2010 -1,39 EUR
+Steuern auf Kontoabschluss
+KEST: 1,23 SOLI: 0,06
+KIST: 0,1
+K:0000010659
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010660 30.07.2010 30.07.2010 -0,19 EUR
+Steuern auf Kontoabschluss  
+KEST: 0,17 SOLI: 0,01  
+KIST: 0,01  
+K:0000010661
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010662 30.07.2010 30.07.2010  -1,20 EUR
+Steuern auf Kontoabschluss  
+ 
+KEST: 1,06 SOLI: 0,06
+ 
+KIST: 0,08
+ 
+K:0000010663
+ 
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010664 30.07.2010 30.07.2010 -10,57 EUR
+ 
+Steuern auf Kontoabschluss  
+KEST: 9,31 SOLI: 0,51  
+KIST: 0,75  
+K:0000010665
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010666 30.07.2010 30.07.2010 -0,07 EUR
+Steuern auf Kontoabschluss  
+KEST: 0,06 SOLI: 0,01  
+K:0000010667
+ 
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010668 30.07.2010 30.07.2010 -2,52 EUR
+ 
+Steuern auf Kontoabschluss
+ 
+KEST: 2,22 SOLI: 0,12
+ 
+KIST: 0,18
+K:0000010669
+quirin bank AG Telefon +49 (0) 30 89 021-300 Aufsichtsratsvorsitzender: Vorstand:
+Kurfürstendamm 119 - 10711 Berlin Telefax +49 (0) 30 89 021-321 Holger Timm Karl Matthäus Schmidt
+Postfach 311105 - 10641 Berlin BLZ 10110600 Johannes Eismann
+Gerichtsstand: Berlin USt-Id. DE 1956 61729 Klaus-Gerd Kleversaat
+Handelsregister: Berlin-Charlottenb., HR B 87859 BIC BEFFDEB1XXX Stefan Spannagl
+Internet www.quirinbank.de
+KTO_AUSZ  0000#0000010609#0000010610  VJ2425428   (10) V 1.19.1.0
+Kontoauszug
+Konto-Nr Konto/Depot-Nr. EUR
+IBAN DE00 0000 0000 0000 0000 00
+Herrn Nachname, VornameKontokorrentkonto
+Vorname Nachname
+Straße Datum 31.07.2010
+PLZ Ort Auszug-Nr  7Blatt-Nr  6 von  6
+ Betreuer Betreuer-Nachname, Betreuer-Vorname
+ Abteilung Honorarberater
+Telefon +49 (0) 911 249 299 10
+ 
+E-Mail Betreuer-Vorname.Betreuer-Nachname@quirinbank.de
+Buchungshinweise Buchungsdatum Valuta Umsatz
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010670 30.07.2010 30.07.2010 -0,35 EUR
+Steuern auf Kontoabschluss
+KEST: 0,3 SOLI: 0,02
+KIST: 0,03
+K:0000010671
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010672 30.07.2010 30.07.2010 -0,56 EUR
+Steuern auf Kontoabschluss
+KEST: 0,5 SOLI: 0,02
+KIST: 0,04
+K:0000010673
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010674 30.07.2010 30.07.2010 -0,73 EUR
+Steuern auf Kontoabschluss  
+KEST: 0,64 SOLI: 0,04  
+KIST: 0,05  
+K:0000010675
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010676 30.07.2010 30.07.2010  -0,24 EUR
+Steuern auf Kontoabschluss  
+ 
+KEST: 0,22 SOLI: 0,01
+ 
+KIST: 0,01
+ 
+K:0000010677
+ 
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010678 30.07.2010 30.07.2010 -0,26 EUR
+ 
+Steuern auf Kontoabschluss  
+KEST: 0,23 SOLI: 0,01  
+KIST: 0,02  
+K:0000010679
+ 
+Steuerbuchung Abgeltungsteuer, Ref: H-0000010680 30.07.2010 30.07.2010 -0,72 EUR
+Steuern auf Kontoabschluss  
+KEST: 0,63 SOLI: 0,04  
+KIST: 0,05  
+ 
+K:0000010681
+ 
+letzter Auszug: 01 .07.2010 alter Saldo:  6.687,56EUR
+ 
+Umsatz:  5.622,05EUR
+ 
+Limit:  0,00 Saldo:  12.309,61EUR
+quirin bank AG Telefon +49 (0) 30 89 021-300 Aufsichtsratsvorsitzender: Vorstand:
+Kurfürstendamm 119 - 10711 Berlin Telefax +49 (0) 30 89 021-321 Holger Timm Karl Matthäus Schmidt
+Postfach 311105 - 10641 Berlin BLZ 10110600 Johannes Eismann
+Gerichtsstand: Berlin USt-Id. DE 1956 61729 Klaus-Gerd Kleversaat
+Handelsregister: Berlin-Charlottenb., HR B 87859 BIC BEFFDEB1XXX Stefan Spannagl
+Internet www.quirinbank.de
+KTO_AUSZ  0000#0000010609#0000010610  VJ2425428   (10) V 1.19.1.0

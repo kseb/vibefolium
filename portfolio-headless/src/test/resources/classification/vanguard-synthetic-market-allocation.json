@@ -1,0 +1,61 @@
+{
+  "data": {
+    "funds": [
+      {
+        "profile": {
+          "portId": "synthetic",
+          "fundFullName": "Synthetic Equity Fund",
+          "identifiers": [
+            {
+              "altId": "ISIN",
+              "altIdValue": "XS0000000009",
+              "altIdCode": "ISIN"
+            }
+          ]
+        },
+        "marketAllocation": [
+          {
+            "date": "2026-01-31",
+            "countryCode": "US",
+            "countryName": "United States",
+            "fundMktPercent": 40,
+            "benchmarkMktPercent": 20,
+            "holdingStatCode": "FTCTYATPCS"
+          },
+          {
+            "date": "2026-01-31",
+            "countryCode": "KR",
+            "countryName": "Korea",
+            "fundMktPercent": 25,
+            "benchmarkMktPercent": 20,
+            "holdingStatCode": "FTCTYATPCS"
+          },
+          {
+            "date": "2026-01-31",
+            "countryCode": "HK",
+            "countryName": "Hong Kong",
+            "fundMktPercent": 20,
+            "benchmarkMktPercent": 20,
+            "holdingStatCode": "FTCTYATPCS"
+          },
+          {
+            "date": "2026-01-31",
+            "countryCode": "CZ",
+            "countryName": "Czech Republic",
+            "fundMktPercent": 15,
+            "benchmarkMktPercent": 20,
+            "holdingStatCode": "FTCTYATPCS"
+          },
+          {
+            "date": "2026-01-31",
+            "countryCode": "GB",
+            "countryName": "United Kingdom",
+            "fundMktPercent": 100,
+            "benchmarkMktPercent": 20,
+            "holdingStatCode": "MSCTYATPCS"
+          }
+        ]
+      }
+    ]
+  }
+}

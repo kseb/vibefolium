@@ -1,0 +1,51 @@
+images:
+  # Leave empty to use Kubernetes defaults for the specified tag.
+  pullPolicy: ""
+  headless:
+    repository: ghcr.io/kseb/vibefolium-headless
+    # An explicit tag takes precedence over the release digest.
+    tag: ""
+    digest: ""
+  web:
+    repository: ghcr.io/kseb/vibefolium-web
+    # An explicit tag takes precedence over the release digest.
+    tag: ""
+    digest: ""
+imagePullSecrets: []
+
+# Secret keys: PORTFOLIO_DB_URL, PORTFOLIO_DB_USER, PORTFOLIO_DB_PASSWORD,
+# PORTFOLIO_OIDC_ISSUER_URI, PORTFOLIO_OIDC_CLIENT_ID, PORTFOLIO_OIDC_CLIENT_SECRET,
+# and PORTFOLIO_POCKET_ID_API_KEY. Optional backend environment variables may be added.
+secret:
+  create: true
+  name: vibefolium-env
+  env:
+    PORTFOLIO_DB_URL: ""
+    PORTFOLIO_DB_USER: ""
+    PORTFOLIO_DB_PASSWORD: ""
+    PORTFOLIO_OIDC_ISSUER_URI: ""
+    PORTFOLIO_OIDC_CLIENT_ID: ""
+    PORTFOLIO_OIDC_CLIENT_SECRET: ""
+    PORTFOLIO_POCKET_ID_API_KEY: ""
+
+persistence:
+  existingClaim: ""
+  storageClassName: ""
+  size: 1Gi
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+  tlsSecretName: ""
+
+resources:
+  headless: {}
+  web: {}
+
+management:
+  # Spring Boot actuator management server used by the Prometheus scrape.
+  enabled: true
+  port: 9091
+  address: 0.0.0.0

@@ -1,0 +1,177 @@
+```
+PDFBox Version: 3.0.3 != 1.8.17
+Portfolio Performance Version: 0.74.0
+System: win32 | x86_64 | 21.0.5+11-LTS | Azul Systems, Inc.
+-----------------------------------------
+SSpaSrkpaasrskea SsscheSchweinfuwrte-iHnafußrbt-eHragßeberge
+Herrn Ihr Ansprechpartner:
+max max max max
+strasse Kundenberatung Hofheim
+strasse 7 Marktplatz 7
+99999 stadt 97461 Hofheim
+Telefon 09521 58-764
+Fax 09521 58-499
+max.max@sparkasse-sw-has.de
+1. April 2023
+Kontoauszug 5/2023 Seite 1 von 4
+S  -Giro Smart 00010927, DE34 7935 0101 0190 999 99
+Datum Erläuterung Betrag Soll EUR Betrag Haben EUR
+Kontostand am 28.02.2023, Auszug Nr.    4             6.143,79
+01.03.2023 Überweisung online              -250,00
+solarisBank AG BISON App DATUM 28.02.2023, 21.54 UHR 
+69e54031-00010928-00010929-20230228
+01.03.2023 Lastschrift               -35,50
+IGM Schweinfurt Industriegewerkschaft Metall BEITRAG BIS 
+02/23 MANDATSREF 999999 3701 GLAEUBIGER-ID 
+DE71ZZZ000000535 93 NAECHSTER BEITRAGSEINZUG IN 
+BEKA NNTER HOEHE UND VEREINBARTEM TURNUS 
+000010952 0000010762 Gläubiger-ID:
+DE71ZZZ00000053593
+03.03.2023 Kartenzahlung               -91,80
+OKTAN TANKSTELLE SCHWEINFURT//Schwe infurt/DE 
+2023-03-02T15:59 Debitk.5 2026-12
+06.03.2023 Überweisung online               -32,00
+max max Brio Bahn DATUM 04.03.2023, 18.40 UHR 
+56b0598ff1-764437-00010930-20230304
+06.03.2023 Überweisung online               -30,00
+eBay Kleinanzeigen GmbH 6YDYJP8 tra 8f1b0b54d7a7 Ho 
+lzbahn Format Brio DATUM 04.03.2023, 10.35 UHR
+08.03.2023 Überweisung online            -4.000,00
+max max ETF DATUM 07.03.2023, 20.56 UHR 
+ddf1da4eb-0010273-00010931-20230307
+08.03.2023 GutschriftÜberweisung                30,00
+Online Payments Foundation Rueckerstattung fuer 
+tra8f1b0b54d7a 7 - Online Payments Foundation - eB ay 
+Kleinanzeigen - Anzeigennr.: 237 9999999 
+AWV-MELDEPFLICHT BEACHTEN HOTLINE BUNDESBANK: 
+(0800) 1234-111 ref-e9893e6bb908
+14.03.2023 Lastschrift               -10,00
+PayPal Europe S.a.r.l. et Cie S.C.A 0000000010090 .
+Telekom Deutschland GmbH, Ihr Einkauf bei Telekom Deut 
+schland GmbH AWV-MELDEPFLICHT BEACHTEN HOTLINE 
+BUNDESBANK: (0800) 1234-111 0000000010090
+4CU2224VNSRPG Gläubiger-ID: 
+LU96ZZZ0000000000000000058
+Übertrag:             1.724,49
+Sparkasse Schweinfurt-Haßberge Anstalt des öffentlichen Rechts Telefon 09721/721-0 www.sparkasse-sw-has.de
+Jägersbrunnen 1-7 HR Nr. A/1124 (AG Schweinfurt) Telefax 09721/721-3229 info@sparkasse-sw-has.de
+97421 Schweinfurt USt-IdNr. DE 133 906 578 BLZ: 793 501 01 BIC: BYLADEM1KSW
+Sparkassen-Finanzgruppe
+S Sparkasse
+Schweinfurt-Haßberge
+Kontoauszug 5/2023 Seite 2 von 4
+S-Giro Smart 00010927, DE34 7935 0101 0190 999 99,  max max
+Datum Erläuterung Betrag Soll EUR Betrag Haben EUR
+Übertrag:             1.724,49
+14.03.2023 Lastschrift                -8,60
+LOTTO24 LOTTO24 C99685998 T930917703336 
+CDF5XK2D496RTJ482C B9CFPGQV9Q683VB2 
+Gläubiger-ID: NL48ZZZ342764500000
+20.03.2023 Lastschrift              -224,00
+Bundeskasse in Weiden Kfz-Steuer fuer XXX ll 29 fuer die 
+Zeit vom 19.03.2023 bis zum 18.03.2 024 Kassenzeichen 
+K10850020960 K10850020960/000031/23ZVS06F 
+KFZFK1085002096027092018 Gläubiger-ID: 
+DE09ZZZ00000000001
+20.03.2023 Lastschrift              -189,90
+AMAZON EU S.A R.L., NIEDERLASSUNG D 
+305-0010274-0010275 Amazon.de 1XXQE OXIBDOB3TWX
+1XXQEOXIBDOB3TWX 
+  KcoKMYuvg4ojtd-,O0?0,pPDaFQVWe Gläubiger-ID: 
+DE24ZZZ00000561652
+21.03.2023 Lastschrift               -70,87
+PayPal Europe S.a.r.l. et Cie S.C.A 0000000010091
+PP.9962.PP . Autoteil e Gigant GmbH, Ihr Einkauf bei Auto 
+teile Gigant GmbH AWV-MELDEPFLICHT BEACHTEN 
+HOTLINE BUNDESBANK: (0800) 1234-111 0000000010091
+4CU2224VNSRPG Gläubiger-ID: 
+LU96ZZZ0000000000000000058
+23.03.2023 Kartenzahlung               -90,18
+OKTAN TANKSTELLE SCHWEINFURT//Schwe infurt/DE 
+2023-03-22T16:20 Debitk.5 2026-12
+23.03.2023 GutschriftÜberweisung               189,90
+AMAZON EU S.A R.L., NIEDERLASSUNG D 
+305-0010274-0010275 AMZ Amazon.de 5
+TGZV24J56BT2S0H 5TGZV24J56BT2S0H
+27.03.2023 Kartenzahlung              -181,00
+Autohaus Hennig Fil. Ebern//Ebern/D E 2023-03-25T12:29 
+Debitk.5 2026-12
+28.03.2023 Lastschrift                -8,60
+LOTTO24 LOTTO24 C99685998 T183144533936 
+CMLBJL2BGDG7PQR32C B9CFPGQV9Q683VB2 
+Gläubiger-ID: NL48ZZZ342764500000
+30.03.2023 Dauerauftrag            -1.000,00
+max max ETF
+30.03.2023 Lohn, Gehalt, Rente             2.566,63
+ZF FRIEDRICHSHAFEN A Lohn/Gehalt 99999999/202303
+31.03.2023 Entgeltabrechnung / Wert: 01.04.2023                -5,40
+siehe Anlage Nr. 1
+31.03.2023 Abrechnung 31.03.2023 / Wert: 01.04.2023                 0,00
+siehe Anlage Nr. 2
+Kontostand am 31.03.2023 um 20:01 Uhr             2.702,47
+Der Kontostand kann Beträge mit späterer Wertstellung enthalten, bitte Hinweise zum Kontoauszug beachten.
+Anzahl Anlagen 2
+Ihr Kreditlimit EUR: 2.000,00
+Sparkasse Schweinfurt-Haßberge Anstalt des öffentlichen Rechts Telefon 09721/721-0 www.sparkasse-sw-has.de
+Jägersbrunnen 1-7 HR Nr. A/1124 (AG Schweinfurt) Telefax 09721/721-3229 info@sparkasse-sw-has.de
+97421 Schweinfurt USt-IdNr. DE 133 906 578 BLZ: 793 501 01 BIC: BYLADEM1KSW
+Sparkassen-Finanzgruppe
+S Sparkasse
+Schweinfurt-Haßberge
+Kontoauszug 5/2023 Seite 3 von 4
+S-Giro Smart 00010927, DE34 7935 0101 0190 999 99,  max max
+Entgeltabschluss: Anlage     1
+Entgelte vom 01.03.2023 bis 31.03.2023                               5,40-
+Grundpreis (Kontoführung)                              4,00-
+Zahlungsverkehr                                        1,40-
+                                                            --------------
+Abrechnung 31.03.2023                                                5,40-
+Es handelt sich hierbei um eine umsatzsteuerfreie Leistung.
+Rechnungsnummer: 20230331-BY044-00000010243
+  
+Bitte beachten Sie die Hinweise zum Kontoauszug.
+Sparkasse Schweinfurt-Haßberge Anstalt des öffentlichen Rechts Telefon 09721/721-0 www.sparkasse-sw-has.de
+Jägersbrunnen 1-7 HR Nr. A/1124 (AG Schweinfurt) Telefax 09721/721-3229 info@sparkasse-sw-has.de
+97421 Schweinfurt USt-IdNr. DE 133 906 578 BLZ: 793 501 01 BIC: BYLADEM1KSW
+Sparkassen-Finanzgruppe
+S Sparkasse
+Schweinfurt-Haßberge
+Kontoauszug 5/2023 Seite 4 von 4
+S-Giro Smart 00010927, DE34 7935 0101 0190 999 99,  max max
+Rechnungsabschluss: Anlage     2
+Kontostand in EUR am 31.03.2023                                 2.702,47 +
+                                                            --------------
+Abrechnungszeitraum vom 01.01.2023 bis 31.03.2023
+Abrechnung 31.03.2023                                                0,00+
+Sollzinssätze am 30.03.2023
+10,6500 v.H. für eingeräumte Kontoüberziehung
+(aktuell eingeräumte Kontoüberziehung       2.000,00)
+13,6500 v.H. für geduldete Kontoüberziehung
+über die eingeräumte Kontoüberziehung hinaus
+  Die Anpassungen des Zinssatzes für Kontoüberziehungen sind abhängig von
+der Entwicklung des 3-Monats-Euribor.
+Es handelt sich hierbei um eine umsatzsteuerfreie Leistung.
+Kontostand/Rechnungsabschluss in EUR am 31.03.2023              2.702,47 +
+Rechnungsnummer: 20230331-BY044-00000010244
+Bitte beachten Sie die Hinweise zum Kontoauszug.
+Hinweise zum Kontoauszug:
+l Einwendungen gegen den Kontoauszug teilen Sie uns bitte unverzüglich mit.
+l  Rechnungsabschlüsse gelten als genehmigt, sofern Sie innerhalb von sechs Wochen nach Zugang keine Einwendungen erheben. 
+Einwendungen gegen Rechnungsabschlüsse müssen der Sparkasse zugehen. Zur Fristwahrung genügt die rechtzeitige 
+Absendung (Nr. 7 Abs. 3 unserer Allgemeinen Geschäftsbedingungen).
+l Der angegebene Kontostand berücksichtigt nicht die Werstellung der einzelnen Buchungen. Dies bedeutet, dass der genannte 
+Betrag nicht dem für die Zinsrechnung maßgeblichen Kontostand entsprechen muss und bei Verfügungen möglicherweise 
+Zinsen für die Inanspruchnahme einer eingeräumten oder geduldeten Kontoüberziehung anfallen können.
+l Gutschriften aus eingereichten Schecks, Lastschriften und anderen Einzugspapieren erfolgen unter dem Vorbehalt der 
+Einlösung.
+l Sparkontoauszüge heften Sie bitte in Ihr Loseblatt-Sparkassenbuch ein.
+l Dieser Kontoauszug gilt im Zusammenhang mit den zugrunde liegenden Verträgen laut angegebener Kontonummer als 
+Rechnung im Sinne des UStG.
+l Bitte beachten Sie: Guthaben sind als Einlagen nach Maßgabe des Einlagensicherungsgesetzes entschädigungsfähig. Nähere 
+Informationen können dem "Informationsbogen für den Einleger" entnommen werden.
+Sparkasse Schweinfurt-Haßberge Anstalt des öffentlichen Rechts Telefon 09721/721-0 www.sparkasse-sw-has.de
+Jägersbrunnen 1-7 HR Nr. A/1124 (AG Schweinfurt) Telefax 09721/721-3229 info@sparkasse-sw-has.de
+97421 Schweinfurt USt-IdNr. DE 133 906 578 BLZ: 793 501 01 BIC: BYLADEM1KSW
+Sparkassen-Finanzgruppe
+
+```

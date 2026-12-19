@@ -1,0 +1,15 @@
+.merge-panel { max-width: 48rem; margin: 1rem 0 2rem; padding: 1.25rem; border: 1px solid #d7dfd9; border-radius: .75rem; background: #f9fbf9; }
+h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+p { line-height: 1.5; }
+fieldset { display: grid; gap: 1rem; padding: 0; margin: 0; border: 0; }
+label { display: grid; gap: .4rem; font-size: .85rem; }
+input, select { max-width: 100%; min-width: 0; padding: .65rem; border: 1px solid #94a99b; border-radius: .35rem; background: white; font: inherit; }
+button { padding: .6rem .85rem; border: 1px solid #cbd7ce; border-radius: .4rem; background: white; font: inherit; cursor: pointer; }
+button.primary { color: white; background: #285e40; justify-self: start; }
+button:disabled { opacity: .55; cursor: default; }
+.actions { display: flex; gap: .7rem; }
+.cancel { margin-top: .8rem; }
+.notice { color: #526159; font-size: .85rem; }
+.error { color: #a52a20; }
+dt { margin-top: .75rem; font-weight: 600; } dd { margin: .2rem 0; }

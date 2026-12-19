@@ -1,0 +1,15 @@
+target
+workspace
+.metadata/*
+.recommenders/*
+.DS_Store
+/portfolio-headless/.env
+/portfolio-data/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+.claude/settings.local.json

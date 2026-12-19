@@ -1,0 +1,11 @@
+:host { display: block; }
+.targets-panel { margin: 20px 0; padding: 20px; background: white; border: 1px solid #dce5de; border-radius: 12px; }
+.target-table { overflow-x: auto; }
+.target-head, .target-row { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(150px, .7fr) minmax(240px, 1fr); gap: 12px; align-items: center; min-width: 630px; padding: 10px 0; border-bottom: 1px solid #e2e7e3; }
+.target-head { color: #596d60; font-size: .8rem; }
+input { width: 85px; padding: 8px; border: 1px solid #b8c9bc; border-radius: 5px; font: inherit; }
+button { padding: 10px 14px; background: #214c36; color: white; border: 0; border-radius: 6px; cursor: pointer; font: inherit; }
+button:disabled { opacity: .5; cursor: default; }
+.actions { display: flex; gap: 10px; margin-top: 16px; }
+.error { color: #963b36; }
+.notice { padding: 10px; background: #f7f2e5; }

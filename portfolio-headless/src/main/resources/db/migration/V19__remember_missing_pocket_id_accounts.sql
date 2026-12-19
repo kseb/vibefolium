@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN pocket_id_missing_since TIMESTAMP WITH TIME ZONE;

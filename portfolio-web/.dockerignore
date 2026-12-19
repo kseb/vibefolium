@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!deploy/
+!deploy/nginx.conf
+!dist/
+!dist/vibefolium-web/
+!dist/vibefolium-web/browser/
+!dist/vibefolium-web/browser/**

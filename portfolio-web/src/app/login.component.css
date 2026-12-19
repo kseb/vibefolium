@@ -1,0 +1,6 @@
+:host { display: block; min-height: 100vh; background: #f3f5f7; }
+.login-shell { min-height: 100vh; display: grid; place-items: center; padding: 2rem; }
+section { width: min(100%, 26rem); display: grid; gap: 1rem; padding: 2rem; border: 1px solid #d9e0e5; border-radius: .75rem; background: white; box-shadow: 0 .5rem 2rem rgb(25 42 55 / 8%); }
+h1, p { margin: 0; }
+.eyebrow { color: #376a55; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sign-in { border-radius: .35rem; padding: .75rem 1rem; background: #256247; color: white; font-weight: 700; text-align: center; text-decoration: none; }

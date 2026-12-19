@@ -1,0 +1,213 @@
+<main class="detail-shell">
+  <div appActions class="page-actions"><a [routerLink]="overviewLink">← {{ 'Back' | uiText }}</a></div>
+
+
+  @if (editing()) {
+    <p-dialog [visible]="true" [modal]="true" [closable]="!saving()" [closeOnEscape]="!saving()" [draggable]="false" [style]="{width: '560px', maxWidth: 'calc(100vw - 32px)'}" [header]="'Edit security' | uiText" (visibleChange)="!$event && cancelEdit()">      <section class="metadata-editor" [attr.aria-label]="('Edit security' | uiText)">
+      @if (editorLoading()) {
+        <p role="status">{{ ('Loading current values…' | uiText) }}</p>
+        <button pButton severity="secondary" type="button" (click)="cancelEdit()">{{ ('Cancel' | uiText) }}</button>
+      } @else {
+        <form (ngSubmit)="saveSecurity()">
+          <fieldset [disabled]="saving() || !editorReady()">
+            <label>{{ ('Name' | uiText) }}<input name="name" [(ngModel)]="draft.name" required maxlength="500"></label>
+            <label>{{ ('ISIN' | uiText) }}<input name="isin" [(ngModel)]="draft.isin" maxlength="32"></label>
+            <label>{{ ('Ticker' | uiText) }}<input name="tickerSymbol" [(ngModel)]="draft.tickerSymbol" maxlength="100"></label>
+            <label>{{ ('WKN' | uiText) }}<input name="wkn" [(ngModel)]="draft.wkn" maxlength="32"></label>
+            <label class="quote-pause-toggle">
+              <input name="quoteRefreshPaused" type="checkbox" [(ngModel)]="draft.quoteRefreshPaused">
+              <span>{{ 'Pause automatic quote updates' | uiText }}</span>
+            </label>
+            @if (draft.quoteRefreshPaused) {
+              <label>{{ 'Pause reason (optional)' | uiText }}
+                <input name="quotePauseReason" [(ngModel)]="draft.quotePauseReason" maxlength="500">
+              </label>
+              <label>{{ 'Review date (optional)' | uiText }}
+                <input name="quotePauseReviewOn" type="date" [(ngModel)]="draft.quotePauseReviewOn">
+              </label>
+              <p class="metadata-notice quote-pause-help">{{ 'Review dates appear in Data quality. Updates resume when you clear this setting.' | uiText }}</p>
+            }
+          </fieldset>
+          @if (identifiersChanged()) {
+            <p class="metadata-notice">{{ ('Historical transactions and prices remain attached to this security. Automatic classification and market-data resolution may refresh using the new identifiers.' | uiText) }}</p>
+          }
+          <div appActions class="editor-actions">
+            <button pButton type="submit" [disabled]="saving() || !editorReady()">{{ saving() ? ('Saving…' | uiText) : ('Save' | uiText) }}</button>
+            <button pButton severity="secondary" type="button" (click)="cancelEdit()" [disabled]="saving()">{{ ('Cancel' | uiText) }}</button>
+          </div>
+        </form>
+      }
+      @if (editError()) { <div class="edit-error" role="alert"><app-ui-error [message]="editError()" /></div> }
+      @if (duplicateSecurityId()) {
+        <button pButton type="button" class="edit-security" (click)="startMerge(duplicateSecurityId())">{{ ('Review merge with existing security' | uiText) }}</button>
+        <p class="metadata-notice">{{ ('The merge uses the existing entry’s metadata. Unsaved edits in this form will not be applied.' | uiText) }}</p>
+      }
+    </section></p-dialog>
+  }
+
+  @if (state() === 'loading' && !editing()) {
+    <section appState class="state-panel" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>{{ ('Loading security' | uiText) }}</h1>
+      <p>{{ ('Reading holdings, performance, and transactions…' | uiText) }}</p>
+    </section>
+  } @else if (state() === 'error') {
+    <section appState class="state-panel error-panel" role="alert">
+      <p class="eyebrow">{{ ('Unable to load' | uiText) }}</p>
+      <h1>{{ errorTitle() | uiText }}</h1>
+      <p>{{ errorMessage() | uiText }}</p>
+      <div appActions class="error-actions">
+        <a [routerLink]="overviewLink">{{ ('Back' | uiText) }}</a>
+        <button pButton type="button" (click)="load()">{{ ('Try again' | uiText) }}</button>
+      </div>
+    </section>
+  } @else if (detail(); as security) {
+    <header appPageHeader class="security-header">
+      <div>
+        <p class="eyebrow">{{ ('Security details' | uiText) }}</p>
+        <h1>{{ security.name }}</h1>
+        <button pButton type="button" class="edit-security" (click)="editSecurity()" [disabled]="editing() || merging()">{{ ('Edit security' | uiText) }}</button>
+        <button pButton type="button" class="edit-security" (click)="startMerge()" [disabled]="editing() || merging()">{{ ('Merge securities' | uiText) }}</button>
+        <p class="identifiers">
+          {{ security.tickerSymbol ?? ('No ticker' | uiText) }}
+          <span>·</span>
+          {{ security.isin ?? ('No ISIN' | uiText) }}
+          <span>·</span> {{ security.currency }}
+          @if (security.wkn) { <span>·</span> {{ security.wkn }} }
+        </p>
+      </div>
+      <div class="header-values">
+        <article>
+          <span>{{ ('Latest price' | uiText) }}</span>
+          <strong>{{ formatPrice(security.latestPrice) }}</strong>
+          <small>{{ formatDate(security.latestPriceDate) | uiText }}</small>
+        </article>
+        <article class="primary-value">
+          <span>{{ ('Current holding value' | uiText) }}</span>
+          <strong>{{ formatMoney(security.valueInBaseCurrency) | uiText }}</strong>
+          <small>{{ formatShares(security.totalShares) }} {{ ('shares' | uiText) }}</small>
+        </article>
+      </div>
+    </header>
+
+    @if (merging()) {
+      <p-dialog [visible]="true" [modal]="true" [closable]="false" [closeOnEscape]="false" [draggable]="false" [style]="{width: '800px', maxWidth: 'calc(100vw - 32px)'}" [header]="'Merge securities' | uiText">
+      <app-security-merge [workspaceId]="workspaceId" [securityId]="securityId" [initialOtherId]="mergeOtherId"
+        (cancelled)="merging.set(false)" (completed)="mergeCompleted()" />
+      </p-dialog>
+    }
+    @if (savedMessage()) { <p class="metadata-notice" role="status">{{ savedMessage() | uiText }}</p> }
+    @if (security.note || security.historicalFeed || security.latestFeed || security.retired) {
+      <section class="metadata-bar" [attr.aria-label]="('Security metadata' | uiText)">
+        @if (security.note) { <span><strong>{{ ('Note' | uiText) }}</strong>{{ security.note }}</span> }
+        @if (security.historicalFeed) { <span><strong>{{ ('Historical feed' | uiText) }}</strong>{{ security.historicalFeed }}</span> }
+        @if (security.latestFeed) { <span><strong>{{ ('Latest feed' | uiText) }}</strong>{{ security.latestFeed }}</span> }
+        @if (security.retired) { <span><strong>{{ ('Status' | uiText) }}</strong>{{ ('Retired' | uiText) }}</span> }
+      </section>
+    }
+
+    <section class="content-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">{{ ('Current positions' | uiText) }}</p><h2>{{ ('Holdings' | uiText) }}</h2></div>
+        <span>{{ security.holdings.length }} {{ ('portfolios' | uiText) }}</span>
+      </div>
+      @if (security.holdings.length === 0) {
+        <div class="empty-state">{{ ('This security is not currently held. Historical transactions remain available below.' | uiText) }}</div>
+      } @else {
+        <div class="table-frame">
+          <table>
+            <thead><tr><th>{{ ('Portfolio' | uiText) }}</th><th class="numeric">{{ ('Shares' | uiText) }}</th><th class="numeric">{{ ('Value' | uiText) }}</th><th class="numeric">{{ ('Base-currency value' | uiText) }}</th></tr></thead>
+            <tbody>
+              @for (holding of security.holdings; track holding.portfolioId) {
+                <tr><td class="name-cell">{{ holding.portfolioName }}</td><td class="numeric">{{ formatShares(holding.shares) }}</td><td class="numeric">{{ formatMoney(holding.currentValue) | uiText }}</td><td class="numeric">{{ formatMoney(holding.valueInBaseCurrency) | uiText }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="content-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">{{ ('Portfolio Performance calculation' | uiText) }}</p><h2>{{ ('Performance' | uiText) }}</h2></div>
+        @if (security.performance; as performance) { <span>{{ formatDate(performance.from) | uiText }} – {{ formatDate(performance.to) | uiText }} · {{ performance.costMethod }}</span> }
+      </div>
+      <div class="period-controls filter-controls" [attr.aria-label]="('Reporting period' | uiText)">
+        @for (period of periodOptions; track period) {
+          <button pButton type="button" [class.active]="selectedPeriod() === period"
+            [disabled]="editing() || merging()" [attr.aria-pressed]="selectedPeriod() === period" (click)="selectPeriod(period)">{{ period | uiText }}</button>
+        }
+      </div>
+      @if (security.performance; as performance) {
+        <div class="metric-grid">
+          <article><span>{{ ('Current value' | uiText) }}</span><strong>{{ formatMoney(performance.currentValue) | uiText }}</strong></article>
+          <article><span>{{ ('Cost basis' | uiText) }}</span><strong>{{ formatMoney(performance.costBasis) | uiText }}</strong></article>
+          <article><span>{{ ('Realized gains' | uiText) }}</span><strong>{{ formatMoney(performance.realizedGains) | uiText }}</strong></article>
+          <article><span>{{ ('Unrealized gains' | uiText) }}</span><strong>{{ formatMoney(performance.unrealizedGains) | uiText }}</strong></article>
+          <article><span>{{ ('Dividends' | uiText) }}</span><strong>{{ formatMoney(performance.dividends) | uiText }}</strong></article>
+          <article><span>{{ ('Fees / taxes' | uiText) }}</span><strong>{{ formatMoney(performance.fees) | uiText }} / {{ formatMoney(performance.taxes) | uiText }}</strong></article>
+          <article><span>{{ ('TTWROR' | uiText) }}</span><strong>{{ formatPercent(performance.ttwror) | uiText }}</strong></article>
+          <article><span>{{ ('IRR' | uiText) }}</span><strong>{{ formatPercent(performance.irr) | uiText }}</strong></article>
+        </div>
+      } @else {
+        <div class="empty-state">{{ ('No security-level performance record is available for the selected period.' | uiText) }}</div>
+      }
+    </section>
+
+    <section class="content-section">
+      <div class="section-heading"><div><p class="eyebrow">{{ security.currency }} · {{ selectedPeriod() }}</p><h2>{{ ('Price history' | uiText) }}</h2></div></div>
+      @if (security.priceHistory.length > 0) {
+        <app-performance-chart [points]="security.priceHistory" mode="value" [currency]="security.currency"
+          [locale]="locale" [label]="('Security price history' | uiText)" />
+      } @else {
+        <div class="empty-state">{{ ('No prices are available for the selected period.' | uiText) }}</div>
+      }
+    </section>
+
+    <section class="content-section transactions-section">
+      <div class="section-heading transaction-heading">
+        <div><p class="eyebrow">{{ ('Economic events' | uiText) }}</p><h2>{{ ('Transactions' | uiText) }}</h2></div>
+        <div class="filter-controls" [attr.aria-label]="('Transaction filter' | uiText)">
+          <button pButton type="button" [class.active]="selectedFilter() === 'all'" (click)="selectFilter('all')">{{ ('All' | uiText) }}</button>
+          <button pButton type="button" [class.active]="selectedFilter() === 'trades'" (click)="selectFilter('trades')">{{ ('Buys / sells' | uiText) }}</button>
+          <button pButton type="button" [class.active]="selectedFilter() === 'dividends'" (click)="selectFilter('dividends')">{{ ('Dividends' | uiText) }}</button>
+        </div>
+      </div>
+      @if (filteredTransactions().length === 0) {
+        <div class="empty-state">{{ ('No transactions match this filter.' | uiText) }}</div>
+      } @else {
+        <div class="table-frame">
+          <table>
+            <thead><tr><th>{{ ('Date' | uiText) }}</th><th>{{ ('Type' | uiText) }}</th><th class="numeric">{{ ('Shares' | uiText) }}</th><th class="numeric">{{ ('Price' | uiText) }}</th><th class="numeric">{{ ('Amount' | uiText) }}</th><th class="numeric">{{ ('Fees' | uiText) }}</th><th class="numeric">{{ ('Taxes' | uiText) }}</th><th>{{ ('Account / portfolio' | uiText) }}</th><th></th></tr></thead>
+            <tbody>
+              @for (transaction of filteredTransactions(); track transaction.id) {
+                <tr>
+                  <td>{{ formatDate(transaction.dateTime) | uiText }}</td>
+                  <td><span class="type-chip">{{ transaction.type | uiCode }}</span></td>
+                  <td class="numeric">{{ formatShares(transaction.shares) }}</td>
+                  <td class="numeric">{{ formatPrice(transaction.price) }}</td>
+                  <td class="numeric">{{ formatMoney(transaction.amount) | uiText }}</td>
+                  <td class="numeric">{{ formatMoney(transaction.fees) | uiText }}</td>
+                  <td class="numeric">{{ formatMoney(transaction.taxes) | uiText }}</td>
+                  <td>{{ owner(transaction) }}</td>
+                  <td>
+                    @if (canCorrect(transaction)) {
+                      <button pButton type="button" class="correct-quantity" [disabled]="editing() || merging() || correcting() !== null"
+                        (click)="startCorrection(transaction)">{{ ('Correct quantity' | uiText) }}</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @if (correcting(); as transaction) {
+        <p-dialog [visible]="true" [modal]="true" [closable]="false" [closeOnEscape]="false" [draggable]="false" [style]="{width: '680px', maxWidth: 'calc(100vw - 32px)'}" [header]="'Correct quantity' | uiText">
+        <app-transaction-shares-correct [workspaceId]="workspaceId" [transactionId]="transaction.id"
+          [currentShares]="transaction.shares" (cancelled)="cancelCorrection()" (completed)="correctionCompleted()" />
+        </p-dialog>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,17 @@
+# Disposable browser-test database. Never shares volumes with docker-compose.yml.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: portfolio_e2e
+      POSTGRES_USER: portfolio_e2e
+      POSTGRES_PASSWORD: local-e2e-only
+    ports:
+      - "127.0.0.1:15432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio_e2e -d portfolio_e2e"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

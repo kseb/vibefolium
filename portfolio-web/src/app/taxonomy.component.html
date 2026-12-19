@@ -1,0 +1,283 @@
+<main class="taxonomy-shell">
+
+
+  <header appPageHeader>
+    <div>
+      <p class="eyebrow">{{ ('vibefolium' | uiText) }}</p>
+      <h1>{{ ('Taxonomy allocation' | uiText) }}</h1>
+      <p>{{ ('Classification values calculated with Portfolio Performance.' | uiText) }}</p>
+    </div>
+    @if (taxonomies().length > 0) {
+      <label class="taxonomy-selector">
+        <span>{{ ('Taxonomy' | uiText) }}</span>
+        <select [value]="taxonomyId() ?? ''" [disabled]="deletingTaxonomy()" (change)="switchTaxonomy($event)">
+          @if (isDatabase) {
+            @if (managedTaxonomies().length) {
+              <optgroup [label]="'Managed by vibefolium' | uiText">
+                @for (taxonomy of managedTaxonomies(); track taxonomy.id) {
+                  <option [value]="taxonomy.id" [selected]="taxonomy.id === taxonomyId()">{{ managedTaxonomyLabel(taxonomy.name) }}</option>
+                }
+              </optgroup>
+            }
+            @if (ownTaxonomies().length) {
+              <optgroup [label]="'Own classifications' | uiText">
+                @for (taxonomy of ownTaxonomies(); track taxonomy.id) {
+                  <option [value]="taxonomy.id" [selected]="taxonomy.id === taxonomyId()">{{ taxonomy.name }}</option>
+                }
+              </optgroup>
+            }
+          } @else {
+            @for (taxonomy of taxonomies(); track taxonomy.id) {
+              <option [value]="taxonomy.id" [selected]="taxonomy.id === taxonomyId()">{{ taxonomy.name }}</option>
+            }
+          }
+        </select>
+      </label>
+    }
+  </header>
+
+  @if (state() === 'loading') {
+    <section appState class="state-panel"><div class="spinner"></div><h2>{{ ('Loading taxonomies' | uiText) }}</h2></section>
+  } @else if (state() === 'empty') {
+    <section appState class="state-panel"><h2>{{ ('No taxonomies' | uiText) }}</h2><p>{{ ('This document does not define any classifications.' | uiText) }}</p></section>
+  } @else if (state() === 'error') {
+    <section appState class="state-panel error-panel" role="alert">
+      <h2>{{ errorTitle() | uiText }}</h2><p>{{ errorMessage() | uiText }}</p><button pButton type="button" (click)="load()">{{ ('Try again' | uiText) }}</button>
+    </section>
+  } @else if (detail(); as taxonomy) {
+    @if (isDatabase && taxonomy.taxonomy.managed === false && taxonomy.dataVersion != null) {
+      <section class="taxonomy-management">
+        <span>{{ 'Own classification' | uiText }}</span>
+        <button pButton type="button" severity="danger" [text]="true" [disabled]="deletingTaxonomy()" (click)="deleteTaxonomy(taxonomy)">
+          {{ (deletingTaxonomy() ? 'Deleting…' : 'Delete classification') | uiText }}
+        </button>
+        @if (deleteTaxonomyError()) { <p class="inline-error" role="alert">{{ deleteTaxonomyError() | uiText }}</p> }
+      </section>
+    }
+    <section class="summary-grid">
+      <article>
+        <span>{{ 'Taxonomy' | uiText }}</span>
+        <strong class="taxonomy-name">
+          @if (taxonomy.taxonomy.managed) {
+            <i class="pi pi-lock" role="img" [attr.aria-label]="'Managed by vibefolium' | uiText" [title]="'Managed by vibefolium' | uiText"></i>
+            {{ managedTaxonomyLabel(taxonomy.taxonomy.name) }}
+          } @else {
+            {{ taxonomy.taxonomy.name }}
+          }
+        </strong>
+        @if (taxonomy.taxonomy.derived) {
+          <small>{{ (taxonomy.taxonomy.name === 'Currency'
+            ? 'Based on account and security quote currencies.'
+            : 'Based on security details and existing classifications.') | uiText }}</small>
+        } @else if (taxonomy.taxonomy.managed) {
+          <small>{{ 'vibefolium updates assignments for securities with automatic mode enabled.' | uiText }}</small>
+        } @else {
+          <small>{{ taxonomy.taxonomy.classificationCount }} {{ 'nodes' | uiText }}</small>
+        }
+      </article>
+      <article><span>{{ ('Classified value' | uiText) }}</span><strong>{{ formatMoney(taxonomy.classifiedValue) | uiText }}</strong><small>{{ formatPercent(taxonomy.root.percentage) | uiText }} {{ ('of total' | uiText) }}</small></article>
+      <article><span>{{ ('Unassigned value' | uiText) }}</span><strong>{{ formatMoney(taxonomy.unassignedValue) | uiText }}</strong><small>{{ formatPercent(unassignedPercentage(taxonomy)) | uiText }} {{ ('of total' | uiText) }}</small></article>
+    </section>
+
+    @if (taxonomy.warnings.length > 0) {
+      <section class="warning" role="status"><strong>{{ ('Allocation notices' | uiText) }}</strong>@for (warning of taxonomy.warnings; track warning) { <span>{{ warning }}</span> }</section>
+    }
+
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">{{ ('Top level' | uiText) }}</p><h2>{{ ('Allocation' | uiText) }}</h2></div><span>{{ formatMoney(taxonomy.totalValue) | uiText }} {{ ('total' | uiText) }}</span></div>
+      <div class="allocation-bars">
+        @for (node of taxonomy.root.children; track node.id; let index = $index) {
+          <button type="button" class="allocation-row" (click)="selectNode(node)">
+            <span class="allocation-label"><i [style.background]="color(node, index)"></i>{{ node.name | classificationLabel:(taxonomy.taxonomy.managed ? taxonomy.taxonomy.id : null) }}</span>
+            <span class="bar"><i [style.width]="allocationWidth(node.percentage)" [style.background]="color(node, index)"></i></span>
+            <strong>{{ formatPercent(node.percentage) | uiText }}</strong>
+            <span>{{ formatMoney(node.currentValue) | uiText }}</span>
+          </button>
+        }
+        @if (taxonomy.taxonomy.derived && !taxonomy.root.children.length && taxonomy.unassignedValue.amount === 0) {
+          <p>{{ 'No current investments contribute to this classification.' | uiText }}</p>
+        }
+        @if (taxonomy.unassignedValue.amount !== 0) {
+          <button type="button" class="allocation-row" (click)="selectUnassigned()">
+            <span class="allocation-label"><i class="unassigned-color"></i>{{ ('Without classification' | uiText) }}</span>
+            <span class="bar"><i class="unassigned-color" [style.width]="allocationWidth(unassignedPercentage(taxonomy))"></i></span>
+            <strong>{{ formatPercent(unassignedPercentage(taxonomy)) | uiText }}</strong>
+            <span>{{ formatMoney(taxonomy.unassignedValue) | uiText }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (isDatabase && !taxonomy.taxonomy.derived) {
+      <app-taxonomy-targets [workspaceId]="workspaceId" [detail]="taxonomy" [locale]="locale"
+        (saved)="reloadCurrentTaxonomy()" (reload)="reloadCurrentTaxonomy()" />
+    }
+
+    @if (!taxonomy.taxonomy.derived) {
+      <section class="panel tree-panel">
+        <div class="section-heading"><div><p class="eyebrow">{{ ('Hierarchy' | uiText) }}</p><h2>{{ ('Actual versus target' | uiText) }}</h2></div><span>{{ ('Select a row for investments' | uiText) }}</span></div>
+        <p class="allocation-help">{{ ('Percentages use total portfolio value. Deviation is actual minus target: positive means overweight, negative means underweight. Percentage differences are shown in percentage points (pp).' | uiText) }}</p>
+        <div class="tree-frame">
+          <div class="tree-head"><span>{{ ('Classification' | uiText) }}</span><span>{{ ('Actual' | uiText) }}</span><span>{{ ('Target' | uiText) }}</span><span>{{ ('Deviation' | uiText) }}</span></div>
+          <app-taxonomy-tree-node [node]="taxonomy.root" [locale]="locale" [managedTaxonomy]="taxonomy.taxonomy.managed ? taxonomy.taxonomy.id : null"
+            [label]="taxonomy.taxonomy.managed ? managedTaxonomyLabel(taxonomy.root.name) : null" (selected)="selectNode($event)" />
+          @if (taxonomy.unassignedValue.amount !== 0) {
+            <button type="button" class="unassigned-row" (click)="selectUnassigned()">
+              <strong>{{ ('Without classification' | uiText) }}</strong><span>{{ formatMoney(taxonomy.unassignedValue) | uiText }}<small>{{ formatPercent(unassignedPercentage(taxonomy)) | uiText }}</small></span><span [attr.title]="('Unclassified exposure is excluded from the target base' | uiText)">{{ ('No target' | uiText) }}</span><span>—</span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    @if (isDatabase && !taxonomy.taxonomy.derived) {
+      <app-rebalance-preview [workspaceId]="workspaceId" [taxonomyId]="taxonomy.taxonomy.id"
+        [currency]="taxonomy.totalValue.currency" [locale]="locale" [managed]="taxonomy.taxonomy.managed ?? false" [dataVersion]="taxonomy.dataVersion ?? null" />
+    }
+
+    <section class="panel drilldown-panel">
+      <div class="section-heading"><div><p class="eyebrow">{{ ('Drill-down' | uiText) }}</p><h2>{{ classification()?.unassigned ? ('Unclassified investments' | uiText) : ('Assigned investments' | uiText) }}</h2></div></div>
+      @if (drilldownState() === 'idle') {
+        <div class="empty-state">{{ ('Select a classification or allocation bar to inspect its investments.' | uiText) }}</div>
+      } @else if (drilldownState() === 'loading') {
+        <div class="empty-state">{{ ('Loading classification contributions…' | uiText) }}</div>
+      } @else if (drilldownState() === 'error') {
+        <div class="empty-state error-panel" role="alert">{{ drilldownError() | uiText }}</div>
+      } @else if (classification(); as selected) {
+        <div class="classification-summary"><strong>{{ selected.unassigned ? ('Without classification' | uiText) : taxonomy.taxonomy.managed && selected.id === taxonomy.root.id ? managedTaxonomyLabel(selected.name) : (selected.name | classificationLabel:(taxonomy.taxonomy.managed ? taxonomy.taxonomy.id : null)) }}</strong><span>{{ formatMoney(selected.currentValue) | uiText }} · {{ formatPercent(selected.percentage) | uiText }}</span></div>
+        @if (selected.contributions.length === 0) {
+          <div class="empty-state">{{ ('No current investments contribute to this classification.' | uiText) }}</div>
+        } @else {
+          <div class="table-frame"><table><thead><tr><th>{{ ('Investment' | uiText) }}</th><th>{{ ('Type' | uiText) }}</th><th>{{ selected.unassigned ? ('Classification status' | uiText) : ('Assigned in' | uiText) }}</th><th class="numeric">{{ selected.unassigned ? ('Unclassified share' | uiText) : ('Assignment weight' | uiText) }}</th><th class="numeric">{{ ('Contribution' | uiText) }}</th>@if (isDatabase && !taxonomy.taxonomy.derived) { <th></th> }</tr></thead><tbody>
+            @for (contribution of selected.contributions; track $index) {
+              <tr><td><strong>{{ contribution.name }}</strong>@if (selected.unassigned) { <small class="unclassified-share">{{ formatPercent(contribution.assignmentWeight) | uiText }} {{ ('without classification' | uiText) }}</small> }</td><td>{{ contribution.type === 'ACCOUNT' ? ('Account' | uiText) : ('Security' | uiText) }}</td><td>{{ selected.unassigned ? ('Without classification' | uiText) : (contribution.assignedClassificationName | classificationLabel:(taxonomy.taxonomy.managed ? taxonomy.taxonomy.id : null)) }} @if (contribution.nested) { <small>{{ ('(nested)' | uiText) }}</small> }</td><td class="numeric">{{ formatPercent(contribution.assignmentWeight) | uiText }}</td><td class="numeric">{{ formatMoney(contribution.contributionValue) | uiText }}</td>@if (isDatabase && !taxonomy.taxonomy.derived) { <td>@if (contribution.type === 'SECURITY') { <button pButton type="button" class="text-button" (click)="manageSecurity(contribution.investmentVehicleId)">{{ ('Manage' | uiText) }}</button> }</td> }</tr>
+            }
+          </tbody></table></div>
+        }
+      }
+    </section>
+
+    @if (managerLoading()) {
+      <section class="panel classification-manager" aria-live="polite">
+        <div class="spinner"></div><p>{{ ('Loading security classifications…' | uiText) }}</p>
+      </section>
+    } @else if (managerError() && managedSecurity() === null) {
+      <section class="panel classification-manager error-panel" role="alert">
+        <h2>{{ ('Classification management unavailable' | uiText) }}</h2><p>{{ managerError() | uiText }}</p>
+      </section>
+    } @else if (managedSecurity(); as security) {
+      <section class="panel classification-manager">
+        <div class="section-heading"><div><p class="eyebrow">{{ ('Automatic classification' | uiText) }}</p><h2>{{ security.securityName }}</h2></div>
+          @if (hasProposals(security)) { <button pButton type="button" (click)="applyProposals()">{{ ('Apply automatic classifications' | uiText) }}</button> }
+        </div>
+        @if (managerError()) { <div class="inline-error" role="alert">{{ managerError() | uiText }}</div> }
+        @if (security.aiResearch; as disclosure) {
+          @if (canStartResearch() && hasMissingClassifications(security)) {
+            <button pButton type="button" severity="secondary" (click)="showResearchDisclosure()">{{ 'Research with AI' | uiText }}</button>
+          }
+          @if (researchState() === 'disclosure') {
+            <section #researchPanel tabindex="-1" class="classification-research" aria-labelledby="classification-research-disclosure">
+              <h3 id="classification-research-disclosure">{{ 'Data sent to the search provider' | uiText }}</h3>
+              @if (researchTarget(); as target) { <p><strong>{{ managedTaxonomyLabel(target.taxonomyName) }}</strong></p> }
+              <p>{{ 'Recipient' | uiText }} <strong>{{ disclosure.recipient }}</strong></p>
+              <ul>
+                @for (identifier of disclosure.identifiers | keyvalue; track identifier.key) {
+                  <li>{{ researchIdentifierLabel(identifier.key) | uiText }} <strong>{{ identifier.value }}</strong></li>
+                }
+              </ul>
+              <div class="research-buttons">
+                <button pButton type="button" (click)="searchClassifications()">{{ 'Search the web' | uiText }}</button>
+                <button pButton type="button" severity="secondary" (click)="resetResearch()">{{ 'Cancel' | uiText }}</button>
+              </div>
+            </section>
+          }
+        }
+        @if (researchState() === 'searching') {
+          <p role="status">{{ 'Searching the web for classifications…' | uiText }}</p>
+        } @else if (researchState() === 'no-results') {
+          <p role="status">{{ (researchTarget() ? 'No sourced replacement was found.' : 'No sourced suggestions for the open classifications.') | uiText }}</p>
+        } @else if (researchState() === 'applied') {
+          <p role="status">{{ 'AI suggestions applied.' | uiText }}</p>
+        }
+        @if (researchPreview(); as preview) {
+          <section #researchPanel tabindex="-1" class="classification-research" aria-labelledby="classification-research-preview">
+            <h3 id="classification-research-preview">{{ 'AI classification suggestions' | uiText }}</h3>
+            <div class="classification-card-grid">
+              @for (dimension of preview.dimensions; track dimension.taxonomyKey) {
+                <article class="classification-card">
+                  <h4>{{ managedTaxonomyLabel(dimension.taxonomyName) }}</h4>
+                  <div class="research-comparison" [class.replacing]="dimension.previousAssignments?.length">
+                    @if (dimension.previousAssignments?.length) {
+                      <div>
+                        <strong>{{ 'Current assignment' | uiText }}</strong>
+                        <ul>
+                          @for (assignment of dimension.previousAssignments; track assignment.name) {
+                            <li>{{ assignment.name | classificationLabel:dimension.taxonomyKey }} {{ researchWeight(assignment.weight) }}</li>
+                          }
+                        </ul>
+                      </div>
+                    }
+                    <div>
+                      @if (dimension.previousAssignments?.length) { <strong>{{ 'Proposed assignment' | uiText }}</strong> }
+                      @if (dimension.asOfDate) { <p>{{ 'As of' | uiText }} {{ dimension.asOfDate }}</p> }
+                      <ul>
+                        @for (assignment of dimension.assignments; track assignment.name) {
+                          <li>{{ assignment.name | classificationLabel:dimension.taxonomyKey }} {{ researchWeight(assignment.weight) }}</li>
+                        }
+                        @if (dimension.unclassifiedWeight > 0) {
+                          <li>{{ researchWeight(dimension.unclassifiedWeight) }} {{ 'without classification' | uiText }}</li>
+                        }
+                      </ul>
+                    </div>
+                  </div>
+                  <ul class="research-sources" [attr.aria-label]="'Sources' | uiText">
+                    @for (source of dimension.sources; track source.url) {
+                      <li><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></li>
+                    }
+                  </ul>
+                </article>
+              }
+            </div>
+            @if (researchTarget()) {
+              <p>{{ 'This category stays fixed until you turn automatic classification back on.' | uiText }}</p>
+            }
+            <div class="research-buttons">
+              <button pButton type="button" [disabled]="researchState() === 'applying'" (click)="applyResearch()">
+                {{ (researchState() === 'applying' ? 'Applying suggestions…' : (researchTarget() ? 'Replace assignment' : 'Apply suggestions')) | uiText }}
+              </button>
+              <button pButton type="button" severity="secondary" [disabled]="researchState() === 'applying'" (click)="resetResearch()">{{ 'Cancel' | uiText }}</button>
+            </div>
+          </section>
+        }
+        <div class="classification-card-grid">
+          @for (managed of security.taxonomies; track managed.taxonomyKey) {
+            <article class="classification-card">
+              <header appPageHeader><strong>{{ managedTaxonomyLabel(managed.taxonomyName) }}</strong><span>{{ managed.mode | uiCode }} · {{ managed.status | uiCode }}</span></header>
+              @if (managed.proposal.length > 0) {
+                <p class="proposal"><b>{{ ('Proposed:' | uiText) }}</b> @for (item of managed.proposal; track item.name) { {{ item.name | classificationLabel:managed.taxonomyKey }} {{ item.weight }}% }</p>
+              }
+              @if (managed.assignments.length > 0) {
+                <p>@for (item of managed.assignments; track item.classificationId) { {{ item.name | classificationLabel:managed.taxonomyKey }} {{ item.weight }}% }</p>
+              } @else { <p>{{ ('Not classified' | uiText) }}</p> }
+              @if (security.aiResearch && managed.assignments.length > 0) {
+                <button pButton type="button" severity="secondary" [disabled]="!canStartResearch()"
+                  (click)="showResearchDisclosure(managed)">{{ 'Research again with AI' | uiText }}</button>
+              }
+              <details class="classification-options">
+                <summary>{{ 'Details and options' | uiText }}</summary>
+                <small>{{ managed.provider ? (managed.provider === 'AI_WEB_RESEARCH' ? ('AI web research' | uiText) : managed.provider) + ' · ' : '' }}{{ managed.providerQuality ? formatProvenance(managed.providerQuality) + ' · ' : '' }}{{ managed.exposureBasis ? formatProvenance(managed.exposureBasis) + ' · ' : '' }}{{ managed.asOfDate ?? managed.lastRefreshedAt ?? ('not updated' | uiText) }}</small>
+                @if (managed.message) { <small>{{ managed.message }}</small> }
+                <div class="manual-controls">
+                  <input pInputText type="text" [attr.aria-label]="('Manual classification' | uiText)" [placeholder]="('Classification' | uiText)" [value]="manualDrafts()[managed.taxonomyKey]?.name ?? ''" (input)="updateManualName(managed.taxonomyKey, $event)" />
+                  <input pInputText type="number" [attr.aria-label]="('Manual weight' | uiText)" min="0.01" max="100" step="0.01" [value]="manualDrafts()[managed.taxonomyKey]?.weight ?? 100" (input)="updateManualWeight(managed.taxonomyKey, $event)" />
+                  <button pButton type="button" (click)="setManual(managed)">{{ ('Set manual' | uiText) }}</button>
+                  @if (managed.mode === 'MANUAL') { <button pButton severity="secondary" type="button" class="secondary" (click)="useAutomatic(managed)">{{ ('Use automatic classification' | uiText) }}</button> }
+                </div>
+              </details>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  }
+</main>

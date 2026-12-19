@@ -1,0 +1,34 @@
+<details class="tree-node" open>
+  <summary>
+    <button pButton type="button" class="node-name" (click)="$event.preventDefault(); selected.emit(node())">
+      <span class="color" [style.background]="node().color ?? '#789184'"></span>
+      {{ label() ?? (node().name | classificationLabel:managedTaxonomy()) }}
+    </button>
+    <span class="allocation-value" [attr.title]="('Actual value and share of total portfolio value' | uiText)">
+      {{ formatMoney(node().currentValue) | uiText }}<small>{{ formatPercent(node().percentage) | uiText }}</small>
+    </span>
+    @if (node().targetValue; as target) {
+      <span class="allocation-value" [attr.title]="('Target value and share of total portfolio value' | uiText)">
+        {{ formatMoney(target) | uiText }}<small>{{ formatPercent(node().targetPercentage) | uiText }}</small>
+      </span>
+    }
+    @if (node().deviationValue; as deviation) {
+      <span class="allocation-value" [class.negative]="deviation.amount < 0"
+          [attr.title]="('Actual minus target: positive is overweight, negative is underweight. Percentage points use total portfolio value.' | uiText)">
+        {{ formatMoney(deviation) | uiText }}<small>{{ formatPercentagePoints(node().deviationPercentage) | uiText }} · {{ deviationLabel() | uiText }}</small>
+      </span>
+    }
+  </summary>
+  @if (node().children.length > 0) {
+    <div class="children">
+      @for (child of node().children; track child.id) {
+        <app-taxonomy-tree-node
+          [node]="child"
+          [locale]="locale()"
+          [managedTaxonomy]="managedTaxonomy()"
+          (selected)="selected.emit($event)"
+        />
+      }
+    </div>
+  }
+</details>

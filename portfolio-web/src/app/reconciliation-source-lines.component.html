@@ -1,0 +1,62 @@
+<details class="source-preview" #preview (toggle)="expanded.set(preview.open)">
+  <summary>
+    <span class="source-icon pi" [class.pi-file-pdf]="file().pdf" [class.pi-table]="!!csv()"
+      [class.pi-file]="!file().pdf && !csv()" aria-hidden="true"></span>
+    <span class="source-heading">
+      <span>{{ 'Source lines' | uiText }}</span>
+      @if (file().pdf || csv()) {
+        <span class="source-format">{{ (file().pdf ? 'Extracted PDF text' : 'CSV table') | uiText }}</span>
+      }
+    </span>
+    <span class="source-count">{{ (lineCount() === 1 ? '{{count}} line' : '{{count}} lines') | uiText:{ count: lineCount() } }}</span>
+    <span class="source-chevron pi pi-chevron-down" aria-hidden="true"></span>
+  </summary>
+
+  @if (expanded()) {
+    @if (csv(); as table) {
+      <div class="source-scroll" role="region" tabindex="0" [attr.aria-label]="'CSV table' | uiText">
+        <table class="csv-table">
+          <thead>
+            <tr>
+              <th scope="col" class="line-number"
+                [attr.aria-label]="'Line number' | uiText"
+                [title]="table.header ? ('Header on line {{number}}' | uiText:{ number: table.header.number }) : ('Line number' | uiText)">
+                <span aria-hidden="true">#</span>
+              </th>
+              @for (heading of table.columns; track $index) {
+                <th scope="col"><span class="cell-value">{{ heading.trim() ? heading : ('Column {{number}}' | uiText:{ number: $index + 1 }) }}</span></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of table.rows; track line.number) {
+              <tr>
+                <th scope="row" class="line-number">{{ line.number }}</th>
+                @for (heading of table.columns; track $index) {
+                  <td><span class="cell-value">{{ line.cells?.[$index] }}</span></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (file().lines.length) {
+      <div class="source-scroll" role="region" tabindex="0"
+        [attr.aria-label]="(file().pdf ? 'Extracted PDF text' : 'Source lines') | uiText">
+        <ol class="source-text" role="list">
+          @for (line of file().lines; track line.number) {
+            <li [value]="line.number">
+              <span class="line-number">{{ line.number }}</span>
+              <span class="line-text">{{ line.text }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    } @else {
+      <p class="source-note">{{ 'No text could be extracted from this PDF.' | uiText }}</p>
+    }
+    @if (file().lines.length < lineCount()) {
+      <p class="source-note">{{ 'Showing the first {{count}} of {{total}} source lines.' | uiText:{ count: file().lines.length, total: lineCount() } }}</p>
+    }
+  }
+</details>

@@ -1,0 +1,33 @@
+<section class="targets-panel">
+  @if (!editing()) {
+    <button pButton type="button" (click)="begin()" [disabled]="rows().length < 2 || detail().dataVersion == null">{{ ('Edit targets' | uiText) }}</button>
+  } @else {
+    <h2>{{ ('Edit target weights' | uiText) }}</h2>
+    <p>{{ ('Targets are relative to each parent’s distributable target, after direct assignments. Actual percentages use total portfolio value. These weights do not change investment assignments.' | uiText) }}</p>
+    <div class="target-table">
+      <div class="target-head"><span>{{ ('Classification' | uiText) }}</span><span>{{ ('Actual · total portfolio' | uiText) }}</span><span>{{ ('Target · relative to parent' | uiText) }}</span></div>
+      @for (row of rows(); track row.node.id) {
+        <div class="target-row">
+          <span [style.padding-left.px]="row.depth * 18">{{ row.depth === 0 && managedTaxonomy() ? (row.node.name.replace('Automatic ', '') | uiText)
+            : (row.node.name | classificationLabel:managedTaxonomy()) }}</span>
+          <span>{{ percent(row.node.percentage) }}</span>
+          @if (row.depth === 0) {
+            <span>{{ percent(row.node.configuredWeight ?? 0) }} {{ ('· root (fixed)' | uiText) }}</span>
+          } @else {
+            <label><input pInputText type="text" inputmode="decimal" [attr.aria-label]="('Target for ' | uiText) + row.node.name"
+              [value]="drafts()[row.node.id]" (input)="change(row.node.id, $event)" [disabled]="saving()" /> {{ ('% of' | uiText) }} {{ row.depth === 1 && managedTaxonomy() ? (row.parentName.replace('Automatic ', '') | uiText)
+              : (row.parentName | classificationLabel:managedTaxonomy()) }}</label>
+          }
+        </div>
+      }
+    </div>
+    @if (validation()) { <p class="error" role="alert">{{ validation() }}</p> }
+    @for (message of incompleteGroups(); track $index) { <p class="notice">{{ message }}</p> }
+    @if (error()) { <div class="error" role="alert"><app-ui-error [message]="error()" /></div> }
+    <div appActions class="actions">
+      <button pButton type="button" (click)="save()" [disabled]="saving() || !!validation() || conflict()">{{ saving() ? ('Saving…' | uiText) : ('Save' | uiText) }}</button>
+      <button pButton severity="secondary" type="button" (click)="cancel()" [disabled]="saving()">{{ ('Cancel' | uiText) }}</button>
+      @if (conflict()) { <button pButton type="button" (click)="reload.emit()">{{ ('Reload targets (discard draft)' | uiText) }}</button> }
+    </div>
+  }
+</section>

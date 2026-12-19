@@ -1,0 +1,249 @@
+
+/* Common DARK styles */
+
+.MPartStack {
+    padding: 0px;
+}
+
+.MPartStack {
+	swt-unselected-hot-tab-color-background: #383A3D;
+    padding: 0px;
+}
+
+.MPartStack.active {
+	swt-selected-tab-highlight: none;
+}
+
+CTabFolder {
+    padding: 0px;
+}
+
+.MPart .sidebar,
+.MPart .sidebar Label {
+	color: #D7D8D8;
+	background-color: #1D1F21;
+	selection-color: #D7D8D8;
+	selection-background-color: #383A3D;
+}
+
+.MPart .sidebarBorder {
+	background-color: #15171A;
+}
+
+.tooltip Label,
+.tooltip Composite,
+.tooltip Text {
+	color: #EEEEEE;
+	background-color: #515658;
+}
+
+.hoverbutton Shell,
+.hoverbutton ImageHyperlink {
+	background-color: #302E30;
+}
+
+.chart {
+	background-color: #515658;
+	axis-color: #A0A0A0;
+	grid-color: #606060;
+	highlight-color: white;
+	measurement-color: #ffd562;
+}
+
+CustomColors {
+	default-foreground: #EEEEEE;
+	default-background: #302E30;
+	chip-background: #7C8081;
+	warning-foreground: #F5A623;
+	warning-background: #6F6345;
+	red-background: #960000;
+	green-background: #004B00;
+
+	red-foreground: #fe2b05;
+	green-foreground: #02f500;
+	gray-foreground: #808080;
+	
+	hyperlink: #6FC5EE;
+
+	arrow-down: "dark/arrow_down.svg";
+	arrow-left: "dark/arrow_left.svg";
+	arrow-right: "dark/arrow_right.svg";
+	arrow-up: "dark/arrow_up.svg";
+}
+
+ValueColorScheme.standard {
+	positive-foreground: #02f500;
+	negative-foreground: #fe2b05;
+	up-arrow: "scheme/standard/dark/up_arrow.svg";
+	down-arrow: "scheme/standard/dark/down_arrow.svg";
+}
+
+ValueColorScheme.blueorange {
+	positive-foreground: #4DA6FF;
+	negative-foreground: #FFB366;
+	up-arrow: "scheme/blueorange/dark/up_arrow.svg";
+	down-arrow: "scheme/blueorange/dark/down_arrow.svg";
+}
+
+ValueColorScheme.asia {
+	positive-foreground: #fe2b05;
+	negative-foreground: #02f500;
+	up-arrow: "scheme/asia/dark/up_arrow.svg";
+	down-arrow: "scheme/asia/dark/down_arrow.svg";
+}
+
+ValueColorScheme.vivid {
+	positive-foreground: #02f500;
+	negative-foreground: #fe2b05;
+	up-arrow: "scheme/vivid/dark/up_arrow.svg";
+	down-arrow: "scheme/vivid/dark/down_arrow.svg";
+}
+
+SecuritiesChart {
+	quote-color: #4ddaff;
+	quote-area-positive-color: #23b0d7;
+	quote-area-negative-color: #e25b5a;
+
+	purchase-event-color: #1fd127;
+	sale-event-color: #ff2b30;
+	dividend-event-color: #8063A8;
+
+	extreme-marker-high-color: #1aad21;
+	extreme-marker-low-color: #A8272A;
+
+	non-trading-color: #8c4b31;
+	shares-held-color: #ffaf4d;
+
+	fifo-purchase-price-color: #E27A79;
+	moving-average-purchase-price-color: #965251;
+	bollinger-bands-color: #C98D44;
+	macd-color: #E29BC8;
+
+	sma-1-color: #B36B6B;
+	sma-2-color: #B3A76B;
+	sma-3-color: #83B36B;
+	sma-4-color: #6BB38F;
+	sma-5-color: #6B9BB3;
+	sma-6-color: #776BB3;
+	sma-7-color: #B36BB3;
+
+	ema-1-color: #C86B6B;
+	ema-2-color: #C8A76B;
+	ema-3-color: #83C86B;
+	ema-4-color: #6BC88F;
+	ema-5-color: #6B9BC8;
+	ema-6-color: #776BC8;
+	ema-7-color: #C86BC8;
+}
+
+SecuritiesChart.blueorange {
+	purchase-event-color: #2D9CFF;
+	sale-event-color: #FF7A00;
+
+	extreme-marker-high-color: #4DA3FF;
+	extreme-marker-low-color: #FF8A50;
+}
+
+SecuritiesChart.asia {
+	quote-area-positive-color: #e25b5a;
+	quote-area-negative-color: #23b0d7;
+
+	purchase-event-color: #ff2b30;
+	sale-event-color: #1fd127;
+
+	extreme-marker-high-color: #A8272A;
+	extreme-marker-low-color: #1aad21;
+}
+
+PortfolioBalanceChart {
+	invested-capital-color: #ffaf4d;
+	absolute-delta-color: #4ddaff;
+	delta-area-positive-color: #23b0d7;
+	delta-area-negative-color: #e25b5a;
+	taxes-accumulated-color: #FF0000;
+	fees-accumulated-color: #C0C0C0;
+	totals-color: #C437C2;
+}
+
+PortfolioBalanceChart.asia {
+	delta-area-positive-color: #e25b5a;
+	delta-area-negative-color: #23b0d7;
+}
+
+DataSeries {
+	totals-color: #EEEEEE;
+
+	invested-capital-color: #ffaf4d;
+	absolute-invested-capital-color: #ffaf4d;
+
+	transferals-color: #A0A0A0;
+	transferals-accumulated-color: #ffd562;
+
+	taxes-color: #ff2b30;
+	taxes-accumulated-color: #ff2b30;
+
+	absolute-delta-color: #4ddaff;
+	absolute-delta-all-record-color: #4ddaff;
+
+	dividends-color: #8063A8;
+	dividends-accumulated-color: #8063A8;
+
+	interest-color: #02f500;
+	interest-accumulated-color: #02f500;
+
+	interest-charge-color: #02f500;
+	interest-charge-accumulated-color: #02f500;
+
+	earnings-color: #02f500;
+	earnings-accumulated-color: #02f500;
+
+	fees-color: #808080;
+	fees-accumulated-color: #808080;
+
+	performance-entire-portfolio-color: #EEEEEE;
+	performance-positive-color: #4DA6FF;
+	performance-negative-color: #FFB366;
+}
+
+ColorPalette {
+	color-0: #8C564B;
+	color-1: #E377C2;
+	color-2: #7F7F7F;
+	color-3: #BCBD22;
+	color-4: #17BECF;
+	color-5: #727CC9;
+	color-6: #FA735C;
+	color-7: #FDB667;
+	color-8: #8FCF70;
+	color-9: #57CFFD;
+	color-10: #1F77B4;
+	color-11: #FF7F0E;
+	color-12: #2CA02C;
+	color-13: #D62728;
+	color-14: #9467BD;
+}
+
+* {
+	font-family: "#systemfont";
+}
+
+.heading1 {
+	font-family: "#org.eclipse.jface.headerfont";
+	font-weight: bold;
+	color: #D7D8D8;
+}
+
+.heading2 {
+	font-family: "#systemfont";
+	font-weight: bold;
+	color: #D7D8D8;
+}
+
+.kpi {
+	font-family: "#systemfont";
+	font-weight: normal;
+}
+
+.code {
+	font-family: "#textfont";
+}

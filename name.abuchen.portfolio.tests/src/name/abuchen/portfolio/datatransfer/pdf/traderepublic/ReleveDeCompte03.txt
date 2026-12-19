@@ -1,0 +1,213 @@
+```
+PDFBox Version: 1.8.17
+Portfolio Performance Version: 0.71.1
+-----------------------------------------
+lIfih PHiFix MggcFQm CQQe bgfqO DATE 01 oct. 2023 - 31 déc. 2023
+Qxcza de la pcoLkV 8, 14933 IBAN DE00000000000000000000
+Km Chofenvt, FR BIC DITIDEFF
+SYNTHÈSE DU RELEVÉ DE COMPTE
+PRODUIT SOLDE DÉBUT DE PÉRIODE ENTRÉE D'ARGENT SORTIE D'ARGENT SOLDE FIN DE PÉRIODE
+Compte titres 0,00 € 126,20 € 125,56 € 0,64 €
+TRANSACTIONS
+DATE TYPE DESCRIPTION ENTRÉE SORTIE D'ARGENT D'ARGENT SOLDE
+12 oct. 
+2023 Virement Paiement accepté: FR0000000000000000000000000 à DE00000000000000000000 100,00 € 100,00 €
+16 oct. 
+2023 Commerce Exécution Achat direct XF000BTC0017 C1005335348 1,99 € 98,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000121329 THALES S.A. EO 3 2023 0000000000010474 2,00 € 96,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000133308 ORANGE INH. EO 4 2023 0000000000010475 KW 1,00 € 95,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000052292 HERMES INTERNATIONAL O.N. 2023 0000000000010476 KW 1,00 € 94,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 2023 0000000000010477 KW 1,00 € 93,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000120578 SANOFI SA INHABER EO 2 2023 0000000000010478 KW 1,00 € 92,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000121485 KERING S.A. INH. EO 4 2023 0000000000010479 KW 1,00 € 91,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 2023 0000000000010480 KW 1,00 € 90,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 2023 0000000000010481 KW 1,00 € 89,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010482 2023 KW 1,00 € 88,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010483 KW 1,00 € 87,01 €
+16 oct. Commerce Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 2023 0000000000010484 KW 1,00 € 86,01 €
+16 oct. 
+2023 Parrainage Remboursement de votre cadeau 25,57 € 111,58 €
+16 oct. Commerce Exécution Transaction Achat direct Achat US0231351067 AMAZON.COM INC. DL-,01 2023 0000000000010485 KW 25,57 € 86,01 €
+Page 1 7
+Généré le 30 sept. 2024
+Trade Republic Bank GmbH
+DATE TYPE DESCRIPTION ENTRÉE SORTIE D'ARGENT D'ARGENT SOLDE
+23 oct. 
+2023 Commerce
+Exécution Transaction Achat direct Achat FR0000052292 HERMES INTERNATIONAL O.N. 
+0000000000010486 KW 1,00 € 85,01 €
+23 oct. Commerce Exécution Transaction Achat direct Achat FR0000133308 ORANGE INH. EO 4 2023 0000000000010487 KW 1,00 € 84,01 €
+23 oct. Commerce Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 2023 0000000000010488 KW 1,00 € 83,01 €
+23 oct. Commerce Exécution Transaction Achat direct Achat FR0000120578 SANOFI SA INHABER EO 2 2023 0000000000010489 KW 1,00 € 82,01 €
+23 oct. Commerce Exécution Transaction Achat direct Achat FR0000121485 KERING S.A. INH. EO 4 2023 0000000000010490 KW 1,00 € 81,01 €
+23 oct. Commerce Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 2023 0000000000010491 KW 1,00 € 80,01 €
+23 oct. Commerce Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 2023 0000000000010492 KW 1,00 € 79,01 €
+23 oct. 
+2023 Commerce
+Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010493
+KW 1,00 € 78,01 €
+23 oct. Commerce Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 2023 0000000000010494 KW 1,00 € 77,01 €
+23 oct. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010495 KW 1,00 € 76,01 €
+01 nov. Paiement 
+2023 d'intérêts Your interest payment 0,18 € 76,19 €
+02 nov. Commerce Exécution Transaction Achat direct Achat FR0000133308 ORANGE INH. EO 4 2023 0000000000010496 KW 1,00 € 75,19 €
+02 nov. Commerce Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 2023 0000000000010497 KW 1,00 € 74,19 €
+02 nov. Commerce Exécution Transaction Achat direct Achat FR0000052292 HERMES INTERNATIONAL O.N. 2023 0000000000010498 KW 1,00 € 73,19 €
+02 nov. Commerce Exécution Transaction Achat direct Achat FR0000120578 SANOFI SA INHABER EO 2 2023 0000000000010499 KW 1,00 € 72,19 €
+02 nov. Commerce Exécution Transaction Achat direct Achat FR0000121485 KERING S.A. INH. EO 4 2023 0000000000010500 KW 1,00 € 71,19 €
+02 nov. Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 
+2023 Commerce 0000000000010501 KW 1,00 € 70,19 €
+02 nov. Commerce Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 2023 0000000000010502 KW 1,00 € 69,19 €
+02 nov. Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010503
+2023 Commerce KW 1,00 € 68,19 €
+02 nov. 
+2023 Commerce
+Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 
+0000000000010504 KW 1,00 € 67,19 €
+02 nov. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010505 KW 1,00 € 66,19 €
+09 nov. Commerce Exécution Transaction Achat direct Achat FR0000133308 ORANGE INH. EO 4 2023 0000000000010506 KW 1,00 € 65,19 €
+Page 2 7
+Généré le 30 sept. 2024
+Trade Republic Bank GmbH
+DATE TYPE DESCRIPTION ENTRÉE SORTIE D'ARGENT D'ARGENT SOLDE
+09 nov. Commerce Exécution Transaction Achat direct Achat FR0000052292 HERMES INTERNATIONAL O.N. 2023 0000000000010507 KW 1,00 € 64,19 €
+09 nov. Commerce Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 2023 0000000000010508 KW 1,00 € 63,19 €
+09 nov. Commerce Exécution Transaction Achat direct Achat FR0000120578 SANOFI SA INHABER EO 2 2023 0000000000010509 KW 1,00 € 62,19 €
+09 nov. Exécution Transaction Achat direct Achat FR0000121485 KERING S.A. INH. EO 4 
+2023 Commerce 0000000000010510 KW 1,00 € 61,19 €
+09 nov. Commerce Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 2023 0000000000010511 KW 1,00 € 60,19 €
+09 nov. Commerce Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 2023 0000000000010512 KW 1,00 € 59,19 €
+09 nov. Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010513
+2023 Commerce KW 1,00 € 58,19 €
+09 nov. Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 
+2023 Commerce 0000000000010514 KW 1,00 € 57,19 €
+09 nov. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010515 KW 1,00 € 56,19 €
+16 nov. 
+2023 Commerce
+Exécution Transaction Achat direct Achat FR0000120578 SANOFI SA INHABER EO 2 
+0000000000010516 KW 1,00 € 55,19 €
+16 nov. Commerce Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010517 2023 KW 1,00 € 54,19 €
+16 nov. Commerce Exécution Transaction Achat direct Achat FR0000133308 ORANGE INH. EO 4 2023 0000000000010518 KW 1,00 € 53,19 €
+16 nov. Commerce Exécution Transaction Achat direct Achat FR0000052292 HERMES INTERNATIONAL O.N. 2023 0000000000010519 KW 1,00 € 52,19 €
+16 nov. 
+2023 Commerce
+Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 
+0000000000010520 KW 1,00 € 51,19 €
+16 nov. Commerce Exécution Transaction Achat direct Achat FR0000121485 KERING S.A. INH. EO 4 2023 0000000000010521 KW 1,00 € 50,19 €
+16 nov. Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 
+2023 Commerce 0000000000010522 KW 1,00 € 49,19 €
+16 nov. Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 
+2023 Commerce 0000000000010523 KW 1,00 € 48,19 €
+16 nov. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010524 KW 1,00 € 47,19 €
+16 nov. Commerce Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 2023 0000000000010525 KW 1,00 € 46,19 €
+23 nov. 
+2023 Commerce
+Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010526
+KW 1,00 € 45,19 €
+23 nov. Commerce Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 2023 0000000000010527 KW 1,00 € 44,19 €
+23 nov. Commerce Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 2023 0000000000010528 KW 1,00 € 43,19 €
+Page 3 7
+Généré le 30 sept. 2024
+Trade Republic Bank GmbH
+DATE TYPE DESCRIPTION ENTRÉE SORTIE D'ARGENT D'ARGENT SOLDE
+23 nov. 
+2023 Commerce
+Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 
+0000000000010529 KW 1,00 € 42,19 €
+23 nov. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010530 KW 1,00 € 41,19 €
+23 nov. Commerce Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 2023 0000000000010531 KW 1,00 € 40,19 €
+01 déc. Paiement 
+2023 d'intérêts Your interest payment 0,18 € 40,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010532 2023 KW 1,00 € 39,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000121220 SODEXO S.A. INH. EO 4 2023 0000000000010533 KW 1,00 € 38,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 2023 0000000000010534 KW 1,00 € 37,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000120271 TOTALENERGIES SE EO 2,50 2023 0000000000010535 KW 1,00 € 36,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 2023 0000000000010536 KW 1,00 € 35,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000120404 ACCOR SA INH. EO 3 2023 0000000000010537 KW 1,00 € 34,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000125338 CAPGEMINI SE INH. EO 8 2023 0000000000010538 KW 1,00 € 33,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 2023 0000000000010539 KW 1,00 € 32,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000120693 PERNOD RICARD O.N. 2023 0000000000010540 KW 1,00 € 31,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010541 KW 1,00 € 30,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 2023 0000000000010542 KW 1,00 € 29,37 €
+04 déc. Commerce Exécution Transaction Achat direct Achat FR0000120644 DANONE S.A. EO -,25 2023 0000000000010543 KW 1,00 € 28,37 €
+06 déc. Gains Exécution d'événement Rendement FR0000133308 ORANGE INH. EO 4 2023 0000000000010544 0,10 € 28,47 €
+06 déc. 
+2023 Gains Exécution d'événement Rendement FR0000121014 LVMH EO 0,3 0000000000010545 0,04 € 28,51 €
+07 déc. Gains Exécution d'événement Rendement FR0000121329 THALES S.A. EO 3 2023 0000000000010546 Bruttoertrag 0,01 € 28,52 €
+11 déc. Exécution Transaction Achat direct Achat FR0000121220 SODEXO S.A. INH. EO 4 
+2023 Commerce 0000000000010547 KW 1,00 € 27,52 €
+11 déc. Commerce Exécution Transaction Achat direct Achat FR0000120644 DANONE S.A. EO -,25 2023 0000000000010548 KW 1,00 € 26,52 €
+11 déc. 
+2023 Commerce
+Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010549
+KW 1,00 € 25,52 €
+Page 4 7
+Généré le 30 sept. 2024
+Trade Republic Bank GmbH
+DATE TYPE DESCRIPTION ENTRÉE SORTIE D'ARGENT D'ARGENT SOLDE
+11 déc. 
+2023 Commerce
+Exécution Transaction Achat direct Achat FR0000120271 TOTALENERGIES SE EO 2,50 
+0000000000010550 KW 1,00 € 24,52 €
+11 déc. Commerce Exécution Transaction Achat direct Achat FR0000120404 ACCOR SA INH. EO 3 2023 0000000000010551 KW 1,00 € 23,52 €
+11 déc. Commerce Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 2023 0000000000010552 KW 1,00 € 22,52 €
+11 déc. 
+2023 Commerce
+Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 
+0000000000010553 KW 1,00 € 21,52 €
+11 déc. Commerce Exécution Transaction Achat direct Achat FR0000120693 PERNOD RICARD O.N. 2023 0000000000010554 KW 1,00 € 20,52 €
+11 déc. Commerce Exécution Transaction Achat direct Achat FR0000125338 CAPGEMINI SE INH. EO 8 2023 0000000000010555 KW 1,00 € 19,52 €
+11 déc. 
+2023 Commerce
+Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 
+0000000000010556 KW 1,00 € 18,52 €
+11 déc. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010557 KW 1,00 € 17,52 €
+11 déc. Commerce Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 2023 0000000000010558 KW 1,00 € 16,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010559 2023 KW 1,00 € 15,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat FR0000120644 DANONE S.A. EO -,25 2023 0000000000010560 KW 1,00 € 14,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat FR0000121667 ESSILORLUXO. INH. EO -,18 2023 0000000000010561 KW 1,00 € 13,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat FR0000120404 ACCOR SA INH. EO 3 2023 0000000000010562 KW 1,00 € 12,52 €
+18 déc. Exécution Transaction Achat direct Achat FR0000120271 TOTALENERGIES SE EO 2,50 
+2023 Commerce 0000000000010563 KW 1,00 € 11,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat FR0000120321 L OREAL INH. EO 0,2 2023 0000000000010564 KW 1,00 € 10,52 €
+18 déc. Exécution Transaction Achat direct Achat FR0000120693 PERNOD RICARD O.N. 
+2023 Commerce 0000000000010565 KW 1,00 € 9,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat FR0000125338 CAPGEMINI SE INH. EO 8 2023 0000000000010566 KW 1,00 € 8,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat FR0000120073 AIR LIQUIDE INH. EO 5,50 2023 0000000000010567 KW 1,00 € 7,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010568 KW 1,00 € 6,52 €
+18 déc. Commerce Exécution Transaction Achat direct Achat FR0000121014 LVMH EO 0,3 2023 0000000000010569 KW 1,00 € 5,52 €
+18 déc. Exécution Transaction Achat direct Achat FR0000121220 SODEXO S.A. INH. EO 4 
+2023 Commerce 0000000000010570 KW 1,00 € 4,52 €
+22 déc. Exécution d'événement Rendement FR0000121220 SODEXO S.A. INH. EO 4 
+2023 Gains 0000000000010571 0,07 € 4,59 €
+Page 5 7
+Généré le 30 sept. 2024
+Trade Republic Bank GmbH
+DATE TYPE DESCRIPTION ENTRÉE SORTIE D'ARGENT D'ARGENT SOLDE
+27 déc. Commerce Exécution Transaction Achat direct Achat FR0000121220 SODEXO S.A. INH. EO 4 2023 0000000000010572 KW 1,00 € 3,59 €
+27 déc. Commerce Exécution Transaction Achat direct Achat FR0000120644 DANONE S.A. EO -,25 2023 0000000000010573 KW 1,00 € 2,59 €
+27 déc. Commerce Exécution Transaction Achat direct Achat NL0000235190 AIRBUS SE 0000000000010574 2023 KW 1,00 € 1,59 €
+27 déc. Commerce Exécution Transaction Achat direct Achat FR0000121972 SCHNEIDER ELEC. INH. EO 4 2023 0000000000010575 KW 1,00 € 0,59 €
+29 déc. Paiement 
+2023 d'intérêts Your interest payment 0,05 € 0,64 €
+Page 6 7
+Généré le 30 sept. 2024
+Trade Republic Bank GmbH
+DÉCHARGE DE RESPONSABILITÉ
+Cher client
+Veillez à vérifier les écritures, calculs et le solde de clôture présentés dans le relevé bancaire, qui constitue également votre apurement de compte. 
+L'apurement des comptes est considéré comme accepté si vous ne soulevez aucune objection dans les six semaines suivant sa réception. Les objections 
+concernant les relevés de compte doivent être soumises par écrit à notre équipe d'assistance. Les soldes créditeurs peuvent être considérés comme des 
+dépôts conformément à la loi allemande sur l'assurance des dépôts (Einlagensicherungsgesetz ? EinSiG). De plus amples informations sont disponibles 
+dans la fiche d'information destinée au déposant, qui peut être consultée en même temps que nos conditions générales.
+Trade Republic Bank GmbH
+Brunnenstraße 19-21 Contacts
+Siège de la Société: Berlin
+10119 Berlin www.traderepublic.com
+AG Charlottenburg HRB 244347 B
+Identifiant TVA DE307510626
+Page 7 7
+Généré le 30 sept. 2024
+Trade Republic Bank GmbH
+
+```

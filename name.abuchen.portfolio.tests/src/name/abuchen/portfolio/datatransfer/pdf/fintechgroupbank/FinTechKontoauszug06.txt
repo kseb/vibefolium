@@ -1,0 +1,411 @@
+```
+PDFBox Version: 1.8.17
+Portfolio Performance Version: 0.68.5.qualifier
+-----------------------------------------
+FinTech Group Bank AG
+Postfach 100551
+41405 Neuss
+USt-IdNr.: DE 246 786 363
+Kundenservice:
+Tel.: +49 (0)9221 - 0010129
+E-Mail: kunden@flatex.de
+FinTech Group Bank AG -  Rotfeder-Ring 7 - 60327 Frankfurt am Main
+             Frankfurt, 03.01.2019
+0000000000000000010019
+Herr 
+Max Mustermann 
+Musterstr. 2 
+54321 Musterhausen
+Kontoauszug Nr:    004/2018                              Seite 1 von 8
+Kontonummer :      0000000000  dazugehörige IBAN:  DE00 0000 0000 0000 0000 00
+Kontenart   :      Kontokorrentkonto
+Kontowährung:      EUR
+Alter Saldo vom    30.09.2018                     in EUR                16,06+
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+01.10.     30.09.  Zinsabschluss   01.07.2018 - 30.09.2018               1,59-
+01.10.     03.10.  Ausführung ORDER Verkauf DE000GM28S48             1.078,10+
+                   000010305
+05.10.     05.10.  Opt.-Recht - vorz. KO  DE000UX6SGQ8 (mit              2,00+
+                   Restwert)
+08.10.     08.10.  Ablauf der Optionsfrist  DE000VA34MW9            10.270,00+
+                   (mit Restwert)                                             
+08.10.     08.10.  Ablauf der Optionsfrist  DE000VA34YV6                13,00+
+                   (mit Restwert)
+08.10.     08.10.  Überweisung                                     -11.350,00-
+                   Auszahlung 12 Flatex                                       
+                   BYLADEM1001                                                
+                   DE00000000000000000000
+                   Max Muster                                                
+24.10.     25.10.  Überweisung                                       6.000,00+
+                   EINZAHLUNG 29 FLATEX
+                   BYLADEM1001
+                   DE00000000000000000000
+                   Max Muster
+                   KREF: BYLADEM1001E6F29734465949v3
+25.10.     29.10.  Ausführung ORDER Kauf DE000GM6ASJ7                1.234,90-
+                   000010306
+25.10.     29.10.  Ausführung ORDER Kauf DE000GM6ARY8                1.201,90-
+                   000010307
+25.10.     29.10.  Ausführung ORDER Kauf DE000GM6ARX0                1.239,40-
+                   000010308
+25.10.     29.10.  Ausführung ORDER Kauf DE000GM6ARX0                1.198,90-
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Bernd Würfel
+0000000000010035 0000000000010031
+Kontoauszug Nr:    004/2018                              Seite 2 von 8
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+                   000010309
+25.10.     30.10.  Ausführung ORDER Kauf DE000GM6ASH1                1.152,10-
+                   000010310
+31.10.     31.10.  Ablauf der Optionsfrist  DE000GM6ASJ7             1.170,00+
+                   (mit Restwert)
+31.10.     01.11.  Überweisung                                       6.000,00+
+                   EINZAHLUNG 30 FLATEX                                       
+                   BYLADEM1001                                                
+                   DE00000000000000000000
+                   Max Muster                                                
+                   KREF: BYLADEM1001E6F30434804827q7                          
+01.11.     05.11.  Ausführung ORDER Kauf DE000GM6HCE7                1.085,40-
+                   000010311
+01.11.     05.11.  Ausführung ORDER Kauf DE000GM6HE16                1.037,90-
+                   000010312
+01.11.     05.11.  Ausführung ORDER Kauf DE000GM6HE32                1.101,90-
+                   000010313
+01.11.     05.11.  Ausführung ORDER Kauf DE000VA6F190                1.123,90-
+                   000010314
+01.11.     05.11.  Ausführung ORDER Kauf DE000VA7U6G3                1.123,90-
+                   000010315
+02.11.     06.11.  Ausführung ORDER Verkauf DE000VA7U6G3             4.441,10+
+                   000010316
+02.11.     06.11.  Ausführung ORDER Kauf DE000VA7SY95                1.123,90-
+                   000010317
+02.11.     06.11.  Ausführung ORDER Kauf DE000VA5EFS4                1.123,90-
+                   000010318
+02.11.     06.11.  Ausführung ORDER Kauf DE000VA5EFS4                1.098,30-
+                   000010319
+02.11.     06.11.  Ausführung ORDER Kauf DE000UX7R460                1.074,40-
+                   000010320
+06.11.     08.11.  Ausführung ORDER Kauf DE000VA6F2N8                1.694,90-
+                   000010321
+07.11.     07.11.  Ablauf der Optionsfrist  DE000GM6HE32             1.045,00+
+                   (mit Restwert)                                             
+09.11.     09.11.  Opt.-Recht - vorz. KO  DE000UX7R460 (mit              2,75+
+                   Restwert)
+09.11.     09.11.  Ablauf der Optionsfrist  DE000VA5EFS4                17,00+
+                   (mit Restwert)                                             
+09.11.     09.11.  Ablauf der Optionsfrist  DE000VA6F190                 3,50+
+                   (mit Restwert)
+09.11.     09.11.  Ablauf der Optionsfrist  DE000VA7SY95             5.040,00+
+                   (mit Restwert)                                             
+09.11.     13.11.  Ausführung ORDER Kauf DE000VA6F2N8                  781,10-
+                   000010322
+09.11.     13.11.  Ausführung ORDER Kauf DE000VA7U528                1.017,90-
+                   000010323
+09.11.     13.11.  Ausführung ORDER Kauf DE000VA70352                1.263,90-
+                   000010324
+09.11.     13.11.  Ausführung ORDER Kauf DE000UX73M05                1.025,90-
+                   000010325
+09.11.     13.11.  Ausführung ORDER Verkauf DE000UX73M05             1.070,10+
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Bernd Würfel
+0000000000010035
+Kontoauszug Nr:    004/2018                              Seite 3 von 8
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+                   000010326
+09.11.     14.11.  Ausführung ORDER Kauf DE000GM2V4X3                1.506,40-
+                   000010327
+09.11.     14.11.  Ausführung ORDER Kauf DE000GM6TMH4                1.461,90-
+                   000010328
+12.11.     14.11.  Ausführung ORDER Verkauf DE000GM2V4X3             3.423,60+
+                   000010329
+14.11.     15.11.  Überweisung                                       3.000,00+
+                   EINZAHLUNG 31 FLATEX
+                   BYLADEM1001
+                   DE00000000000000000000
+                   Max Muster
+                   KREF: BYLADEM1001E6F31839910595y6
+15.11.     19.11.  Ausführung ORDER Kauf DE000VA709Z7                1.053,90-
+                   000010330
+15.11.     19.11.  Ausführung ORDER Kauf DE000GM1DCT5                1.010,35-
+                   000010331
+15.11.     19.11.  Ausführung ORDER Kauf DE000VA34WP2                1.018,90-
+                   000010332
+16.11.     16.11.  Ablauf der Optionsfrist  DE000VA6F2N8                13,30+
+                   (mit Restwert)
+16.11.     16.11.  Ablauf der Optionsfrist  DE000VA7U528                13,00+
+                   (mit Restwert)                                             
+16.11.     16.11.  Ablauf der Optionsfrist  DE000VA70352             1.275,00+
+                   (mit Restwert)
+16.11.     20.11.  Ausführung ORDER Kauf DE000VA709Z7                1.053,90-
+                   000010333
+16.11.     20.11.  Ausführung ORDER Kauf DE000VA709Y0                1.123,90-
+                   000010334
+19.11.     21.11.  Ausführung ORDER Kauf DE000DS4D3E9                1.229,50-
+                   000010335
+19.11.     21.11.  Ausführung ORDER Kauf DE000DS4DCH1                1.341,90-
+                   000010336
+20.11.     22.11.  Ausführung ORDER Verkauf DE000DS4DCH1             3.998,10+
+                   000010337
+20.11.     22.11.  Ausführung ORDER Verkauf DE000DS4D3E9                68,50+
+                   000010338
+22.11.     26.11.  Ausführung ORDER Kauf DE000VA709G7                1.010,90-
+                   000010339
+22.11.     26.11.  Ausführung ORDER Kauf DE000VA6JPZ5                1.010,90-
+                   000010340
+23.11.     23.11.  Ablauf der Optionsfrist  DE000VA34WP2             1.960,00+
+                   (mit Restwert)                                             
+23.11.     23.11.  Ablauf der Optionsfrist  DE000VA709Y0                 8,00+
+                   (mit Restwert)
+23.11.     23.11.  Ablauf der Optionsfrist  DE000VA709Z7                14,00+
+                   (mit Restwert)                                             
+23.11.     27.11.  Ausführung ORDER Kauf DE000VA6JPZ5                  941,10-
+                   000010341
+23.11.     27.11.  Ausführung ORDER Kauf DE000UX84PF6                1.035,90-
+                   000010342
+23.11.     27.11.  Ausführung ORDER Verkauf DE000UX84PF6               566,10+
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Bernd Würfel
+0000000000010035
+Kontoauszug Nr:    004/2018                              Seite 4 von 8
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+                   000010343
+23.11.     27.11.  Ausführung ORDER Kauf DE000DS4LVL6                1.313,90-
+                   000010344
+23.11.     27.11.  Ausführung ORDER Kauf DE000DS4LS85                1.329,90-
+                   000010345
+27.11.     29.11.  Ausführung ORDER Verkauf DE000DS4LS85             4.030,10+
+                   000010346
+27.11.     29.11.  Ausführung ORDER Verkauf DE000DS4LVL6               133,30+
+                   000010347
+29.11.     03.12.  Ausführung ORDER Kauf DE000VA70667                1.063,90-
+                   000010348
+29.11.     03.12.  Ausführung ORDER Kauf DE000VA5EF54                1.063,90-
+                   000010349
+30.11.     30.11.  Ablauf der Optionsfrist  DE000VA6JPZ5             2.200,00+
+                   (mit Restwert)                                             
+30.11.     30.11.  Ablauf der Optionsfrist  DE000VA709G7                 2,65+
+                   (mit Restwert)
+30.11.     04.12.  Ausführung ORDER Kauf DE000VA70667                1.116,20-
+                   000010350
+30.11.     04.12.  Ausführung ORDER Kauf DE000VA5R7M6                1.203,90-
+                   000010351
+30.11.     04.12.  Ausführung ORDER Verkauf DE000VA5EF54             1.983,60+
+                   000010352
+30.11.     05.12.  Ausführung ORDER Kauf DE000DS41Q57                1.401,90-
+                   000010353
+30.11.     05.12.  Ausführung ORDER Kauf DE000DS41GU0                1.431,90-
+                   000010354
+03.12.     05.12.  Ausführung ORDER Verkauf DE000DS41GU0             3.573,10+
+                   000010355
+03.12.     05.12.  Ausführung ORDER Verkauf DE000DS41Q57               253,10+
+                   000010356
+05.12.     07.12.  Ausführung ORDER Kauf DE000VA5S9M1                1.403,90-
+                   000010357
+06.12.     10.12.  Ausführung ORDER Kauf DE000VA4ASC2                1.203,90-
+                   000010358
+06.12.     10.12.  Ausführung ORDER Kauf DE000MF64T50                  570,00-
+                   000010359
+06.12.     10.12.  Ausführung ORDER Kauf DE000MF64T50                  535,00-
+                   000010360
+06.12.     10.12.  Ausführung ORDER Kauf DE000VA4ASD0                  495,90-
+                   000010361
+06.12.     10.12.  Ausführung ORDER Kauf DE000MF64T50                  602,00-
+                   000010362
+06.12.     10.12.  Ausführung ORDER Verkauf DE000MF64T50               616,00+
+                   000010363
+06.12.     10.12.  Ausführung ORDER Kauf DE000VA4ASD0                  345,40-
+                   000010364
+06.12.     10.12.  Ausführung ORDER Verkauf DE000MF64T50               550,00+
+                   000010365
+06.12.     10.12.  Ausführung ORDER Verkauf DE000MF64T50               580,00+
+                   000010366
+07.12.     07.12.  Ablauf der Optionsfrist  DE000VA5R7M6                20,00+
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Bernd Würfel
+0000000000010035
+Kontoauszug Nr:    004/2018                              Seite 5 von 8
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+                   (mit Restwert)
+07.12.     07.12.  Ablauf der Optionsfrist  DE000VA70667                14,00+
+                   (mit Restwert)                                             
+07.12.     06.12.  Prämie für die Teilnahme an der Morgan               12,00+
+                   Stanley-Aktion
+07.12.     11.12.  Ausführung ORDER Kauf DE000MF8RHH5                  544,50-
+                   000010367
+07.12.     11.12.  Ausführung ORDER Kauf DE000MF873F9                  621,00-
+                   000010368
+07.12.     11.12.  Ausführung ORDER Verkauf DE000MF8RHH5               605,00+
+                   000010369
+10.12.     07.12.  Prämie für die Teilnahme an der Morgan                6,00+
+                   Stanley-Aktion
+10.12.     12.12.  Ausführung ORDER Kauf DE000ST4P6F1                  969,90-
+                   000010370
+10.12.     12.12.  Ausführung ORDER Verkauf DE000MF873F9               641,25+
+                   000010371
+10.12.     11.12.  Überweisung                                       8.000,00+
+                   EINZAHLUNG 32 FLATEX                                       
+                   BYLADEM1001                                                
+                   DE00000000000000000000
+                   Max Muster                                                
+                   KREF: BYLADEM1001E6F34434519507x4                          
+11.12.     10.12.  Prämie für die Teilnahme an der Morgan                2,00+
+                   Stanley-Aktion
+11.12.     13.12.  Ausführung ORDER Kauf DE000MF827W0                  545,00-
+                   000010372
+11.12.     13.12.  Ausführung ORDER Verkauf DE000MF827W0               560,00+
+                   000010373
+11.12.     13.12.  Ausführung ORDER Kauf DE000MF853M7                  540,00-
+                   000010374
+11.12.     13.12.  Ausführung ORDER Verkauf DE000MF853M7               550,00+
+                   000010375
+11.12.     13.12.  Ausführung ORDER Kauf DE000DS41S06                1.081,90-
+                   000010376
+11.12.     13.12.  Ausführung ORDER Kauf DE000DS4Z351                1.126,90-
+                   000010377
+12.12.     11.12.  Prämie für die Teilnahme an der Morgan                8,00+
+                   Stanley-Aktion                                             
+12.12.     14.12.  Ausführung ORDER Kauf DE000MF8TD47                  600,00-
+                   000010378
+12.12.     14.12.  Ausführung ORDER Kauf DE000MF8TD47                  520,00-
+                   000010379
+12.12.     14.12.  Ausführung ORDER Verkauf DE000DS4Z351             2.720,60+
+                   000010380
+12.12.     14.12.  Ausführung ORDER Verkauf DE000MF8TD47             1.120,00+
+                   000010381
+13.12.     12.12.  Prämie für die Teilnahme an der Morgan                6,00+
+                   Stanley-Aktion
+13.12.     17.12.  Ausführung ORDER Kauf DE000VA708M7                1.178,90-
+                   000010382
+13.12.     17.12.  Ausführung ORDER Kauf DE000VA8R3S9                1.203,90-
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Bernd Würfel
+0000000000010035
+Kontoauszug Nr:    004/2018                              Seite 6 von 8
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+                   000010383
+14.12.     14.12.  Ablauf der Optionsfrist  DE000VA4ASC2                10,00+
+                   (mit Restwert)                                             
+14.12.     14.12.  Ablauf der Optionsfrist  DE000VA4ASD0                 8,50+
+                   (mit Restwert)
+14.12.     14.12.  Ablauf der Optionsfrist  DE000VA5S9M1               750,00+
+                   (mit Restwert)                                             
+14.12.     18.12.  Ausführung ORDER Verkauf DE000VA708M7             3.771,10+
+                   000010384
+14.12.     18.12.  Ausführung ORDER Kauf DE000VA708K1                1.128,90-
+                   000010385
+14.12.     18.12.  Ausführung ORDER Kauf DE000VA9YFZ9                1.003,90-
+                   000010386
+14.12.     18.12.  Ausführung ORDER Kauf DE000VA708K1                  950,90-
+                   000010387
+14.12.     18.12.  Ausführung ORDER Kauf DE000VA6L719                1.003,90-
+                   000010388
+14.12.     18.12.  Ausführung ORDER Kauf DE000DM95HQ5                1.336,90-
+                   000010389
+14.12.     18.12.  Ausführung ORDER Kauf DE000DM94983                1.351,90-
+                   000010390
+17.12.     17.12.  Ablauf der Optionsfrist  DE000DS41S06                 2,25+
+                   (mit Restwert)                                             
+17.12.     17.12.  Opt.-Recht - vorz. KO  DE000ST4P6F1 (mit              0,40+
+                   Restwert)
+17.12.     19.12.  Ausführung ORDER Kauf DE000DM95HQ5                1.461,90-
+                   000010391
+17.12.     19.12.  Ausführung ORDER Kauf DE000DM94983                1.441,90-
+                   000010392
+17.12.     20.12.  Ausführung ORDER Verkauf DE000DM95HQ5             6.123,10+
+                   000010393
+18.12.     20.12.  Ausführung ORDER Kauf DE000DM94975                1.101,90-
+                   000010394
+18.12.     20.12.  Ausführung ORDER Kauf DE000DM95HP7                1.101,90-
+                   000010395
+18.12.     20.12.  Ausführung ORDER Verkauf DE000DM94983             1.048,10+
+                   000010396
+19.12.     21.12.  Ausführung ORDER Kauf DE000VL2PF69                1.043,90-
+                   000010397
+20.12.     24.12.  Ausführung ORDER Kauf DE000VN9Q089                  997,90-
+                   000010398
+20.12.     24.12.  Ausführung ORDER Kauf DE000VL2PF69                1.173,90-
+                   000010399
+20.12.     24.12.  Ausführung ORDER Kauf DE000VN9Q089                1.173,90-
+                   000010400
+20.12.     24.12.  Ausführung ORDER Verkauf DE000VL2PF69             5.496,10+
+                   000010401
+21.12.     21.12.  Ablauf der Optionsfrist  DE000VA6L719               250,00+
+                   (mit Restwert)
+21.12.     21.12.  Ablauf der Optionsfrist  DE000VA708K1                15,00+
+                   (mit Restwert)                                             
+21.12.     21.12.  Ablauf der Optionsfrist  DE000VA8R3S9                 2,50+
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Bernd Würfel
+0000000000010035
+Kontoauszug Nr:    004/2018                              Seite 7 von 8
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+                   (mit Restwert)
+21.12.     21.12.  Ablauf der Optionsfrist  DE000VA9YFZ9                 5,00+
+                   (mit Restwert)                                             
+21.12.     27.12.  Ausführung ORDER Verkauf DE000VN9Q089             1.646,10+
+                   000010402
+21.12.     21.12.  Überweisung                                      -9.500,00-
+                   Auszahlung 13 Flatex                                       
+                   BYLADEM1001                                                
+                   DE00000000000000000000
+                   Max Muster                                                
+24.12.     24.12.  Ablauf der Optionsfrist  DE000DM94975               320,00+
+                   (mit Restwert)
+24.12.     24.12.  Ablauf der Optionsfrist  DE000DM95HP7                 2,00+
+                   (mit Restwert)                                             
+30.12.     31.12.  Zinsabschluss   01.10.2018 - 31.12.2018               6,37-
+Neuer Saldo 31.12.2018 Nr. 004/2018         Währung EUR                496,05+
+Der ausgewiesene Kontosaldo kann durch abweichende Wertstellung (Valuta) vom
+wertmäßigen Kontostand abweichen. Die Wertstellung von Buchungen ist auch
+relevant für die Berechnung von Zinsen.
+Gemäß § 11 Außenwirtschaftsgesetz (AWG) in Verbindung mit §§ 67 ff. Außen-
+wirtschaftsverordnung (AWV) haben Inländer (in Deutschland ansässige
+natürliche und juristische Personen) Zahlungen von mehr als 12 500 Euro oder
+Gegenwert zu melden, die sie von Ausländern (im Ausland ansässige natürliche
+und juristische Personen) oder für deren Rechnung von Inländern entgegennehmen
+(eingehende Zahlungen) oder an Ausländer oder für deren Rechnung an Inländer
+leisten (ausgehende Zahlungen). Die Deutsche Bundesbank und ihre Fillialen
+erteilen dazu gern die notwendigen Auskünfte.
+Guthaben sind als Einlagen nach Maßgabe des Einlagensicherungsgesetzes
+entschädigungsfähig. Nähere Informationen können dem "Informationsbogen für
+den Einleger" entnommen werden.
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Bernd Würfel
+0000000000010035
+Kontoauszug Nr:    004/2018                              Seite 8 von 8
+Widerspruch gegen den Abruf des Kirchensteuerabzugsmerkmals (Sperrvermerk)
+Für Kirchenmitglieder führen wir ab 2015 die Kirchensteuer auf Kapitalertrag-
+steuer automatisch an das Finanzamt ab, sofern die Kapitalerträge den Sparer-
+pauschbetrag  (Ledige: 801 EUR,  Zusammenveranlagte: 1.602 EUR)  übersteigen.
+Zur  Vereinfachung  fragen  wir  Ihre  Religionszugehörigkeit  jährlich  beim
+Bundeszentralamt für Steuern (BZSt) ab.
+Möchten  Sie  nicht,  dass das BZSt Ihre Religionszugehörigkeit verschlüsselt
+übermittelt,  können  Sie der Datenweitergabe bis zum 30.06. eines Jahres wi-
+dersprechen (www.formulare-bfinv.de, "Kirchensteuer").  Ein bereits beantrag-
+ter  Sperrvermerk gilt bis zu seinem Widerruf, wir führen dann keine Kirchen-
+steuer ab.  Im  Folgejahr  sind Sie dann zur Abgabe einer Steuererklärung zur
+Erhebung der Kirchensteuer verpflichtet.
+Der Rechnungsabschluss wird Ihnen als separates Dokument zur Verfügung
+gestellt.
+Beanstandungen  gegen Rechnungsabschlüsse sind unverzüglich und schriftlich zu
+senden an:
+      FinTech Group Bank AG
+      Revision
+      Postfach 100551
+      41405 Neuss.
+Der Abschlusssaldo gilt als genehmigt, wenn ihm nicht innerhalb von 6 Wochen
+ab Zugang schriftlich widersprochen  wird. Zur Fristwahrung genügt die
+rechtzeitige Absendung der Einwendung.
+Für weitergehende Fragen wenden Sie sich bitte an Ihr flatex-Service-Team.
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Frankfurt  -  Amtsgericht Frankfurt am Main (HRB 105687)
+Vorsitzender des Aufsichtsrats: Martin Korbmacher  -  Vorstand: Frank Niehage (Vorsitzender), Bernd Würfel
+0000000000010035
+
+```

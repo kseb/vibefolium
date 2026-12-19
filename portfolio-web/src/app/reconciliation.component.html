@@ -1,0 +1,685 @@
+<main class="reconciliation">
+  <header appPageHeader>
+    <h1>{{ 'Import' | uiText }}</h1>
+  </header>
+  @if (error()) { <p class="issue" role="alert">{{ error() | uiText }}</p> }
+  @if (result(); as saved) {
+    <div appState class="state-panel">
+      <h2>{{ (importOnly() ? 'Import complete' : 'Changes saved') | uiText }}</h2>
+      <p>{{ '{{count}} changes saved.' | uiText:{count: saved.changes} }}</p>
+      <div appActions class="result-actions">
+        @if (importOnly()) {
+          <a pButton [routerLink]="['/workspaces', workspace, 'transactions']">{{ 'View transactions' | uiText }}</a>
+        }
+        <button pButton severity="secondary" type="button" (click)="result.set(null)">{{ (importOnly() ? 'Import more files' : 'Start another run') | uiText }}</button>
+      </div>
+    </div>
+  } @else if (!run()) {
+    <fieldset class="import-mode" [disabled]="busy()">
+      <legend>{{ 'Import mode' | uiText }}</legend>
+      <label class="mode-option">
+        <input type="radio" name="import-mode" [checked]="importOnly()" (change)="chooseMode('import')">
+        {{ 'Only add new bookings' | uiText }}
+      </label>
+      <label class="mode-option">
+        <input type="radio" name="import-mode" [checked]="!importOnly()" (change)="chooseMode('reconcile')">
+        {{ 'Reconcile with existing data' | uiText }}
+      </label>
+    </fieldset>
+    @if (!importOnly()) {
+      <p class="helper">{{ 'Reconciliation checks balances and holdings and may propose changes to existing bookings.' | uiText }}</p>
+    }
+    @if (provider() !== undefined && (!importOnly() || aiMode())) {
+      <section class="card">
+        <app-file-dropzone label="CSV and PDF documents" accept=".csv,.pdf" [files]="files()" [disabled]="busy()"
+          (filesChange)="files.set($event)" />
+        @if (!files().length || hasPdf()) {
+          <p class="helper">{{ 'PDFs need a readable text layer.' | uiText }}</p>
+        }
+        @if (aiMode()) {
+          <p class="helper">
+            {{ 'The app server reads the files and sends selected financial excerpts, account and portfolio details, and matching security identifiers to the AI provider.' | uiText }}
+            {{ 'Recipient' | uiText }} <code>{{ provider()?.recipient }}</code>
+            @if (!importOnly()) {
+              <br>{{ 'Uploading also authorizes the automatic booking review. The same provider receives masked booking rows, related existing entries, and comparison balances. An additional model may review unresolved groups.' | uiText }}
+            }
+          </p>
+        }
+        <div appActions class="actions">
+          <button pButton type="button" [disabled]="busy() || !files().length" (click)="upload()">
+            {{ (importOnly() ? 'Analyze with AI' : aiMode() ? 'Upload and analyze with AI' : 'Prepare local preview') | uiText }}
+          </button>
+          @if (!importOnly() && aiAvailable()) {
+            <button pButton severity="secondary" [outlined]="true" type="button" [disabled]="busy()"
+              (click)="toggleReconciliationAi()">
+              {{ (aiMode() ? 'Reconcile without AI' : 'Reconcile with AI') | uiText }}
+            </button>
+          }
+        </div>
+      </section>
+    }
+  }
+  @if (importOnly() && provider() !== undefined && !result() && (!run() || error())) {
+    <ng-template #localImportActions>
+      <div appActions class="actions">
+        <a pButton severity="secondary" [outlined]="true" [routerLink]="['/workspaces', workspace, 'import-csv']">{{ 'Import CSV' | uiText }}</a>
+        <a pButton severity="secondary" [outlined]="true" [routerLink]="['/workspaces', workspace, 'import-pdf']">{{ 'Import PDF' | uiText }}</a>
+      </div>
+    </ng-template>
+    @if (aiAvailable()) {
+      <details class="local-import" [open]="!busy() && !!error()">
+        <summary>{{ 'Import without AI' | uiText }}</summary>
+        <ng-container [ngTemplateOutlet]="localImportActions" />
+      </details>
+    } @else {
+      <div class="local-import"><ng-container [ngTemplateOutlet]="localImportActions" /></div>
+    }
+  }
+  @if (busy()) { <p appState>{{ (reviewingBookings() ? 'Reviewing bookings with AI…' : 'Preparing…') | uiText }}</p> }
+  @if (run(); as current) {
+    @if (importOnly() && !documentsNeedAttention()) {
+      <ng-container [ngTemplateOutlet]="proposalSection" />
+    }
+    <ng-template #documentsSection>
+      @if (!importOnly() && sentExcerpts() && !hasUnreviewedFiles()) {
+        <p role="status">{{ 'AI analysis complete. Review the proposed bookings and any open assignments.' | uiText }}</p>
+      }
+      <div class="documents">
+        @for (file of current.files; track file.id) {
+          <details class="document" [attr.id]="'reconciliation-file-' + file.id" [open]="!!fileStatus(file.id)?.issues?.length">
+            <summary>{{ file.name }}
+              @if (fileStatus(file.id)?.holdings) { <span>{{ 'Holdings statement' | uiText }}</span> }
+              @if (fileStatus(file.id)?.ai) { <span class="ai-label">{{ 'AI used' | uiText }}</span> }
+              @else if (fileStatus(file.id)?.aiReviewed) { <span class="ai-label">{{ 'Reviewed by AI' | uiText }}</span> }
+            </summary>
+            @if (!aiMode() || !file.hasReadableText || fileStatus(file.id)?.aiReviewed) {
+            <div class="fields">
+              @if (!fileStatus(file.id)?.holdings) {
+              <label>{{ 'Account' | uiText }}
+                <select [disabled]="busy()" [ngModel]="fileDecision(file.id).accountId ?? ''" (ngModelChange)="editFile(file.id, {accountId: $event})">
+                  <option value="">{{ 'Detect automatically' | uiText }}</option>
+                  @for (a of current.options.accounts; track a.id) { <option [value]="a.id">{{ a.name }}</option> }
+                </select>
+              </label>
+              }
+              <label>{{ 'Portfolio' | uiText }}
+                <select [disabled]="busy()" [ngModel]="fileDecision(file.id).portfolioId ?? ''" (ngModelChange)="editFile(file.id, {portfolioId: $event})">
+                  <option value="">{{ 'Detect automatically' | uiText }}</option>
+                  @for (p of current.options.portfolios; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+                </select>
+              </label>
+              @if (!fileStatus(file.id)?.holdings) {
+              <label class="check"><input type="checkbox" [disabled]="busy()" [ngModel]="fileDecision(file.id).exclude"
+                (ngModelChange)="editFile(file.id, {exclude: $event})">{{ 'Use only as evidence' | uiText }}</label>
+              }
+            </div>
+            @if (fileStatus(file.id)?.columns?.length) {
+              <details>
+                <summary>{{ 'CSV mapping' | uiText }}</summary>
+                <div class="fields">
+                  @for (column of fileStatus(file.id)?.columns; track column.columnIndex) {
+                    <label>{{ column.header }}
+                      <select [disabled]="busy()" [ngModel]="fieldFor(file.id, column.columnIndex)" (ngModelChange)="mapColumn(file.id, column.columnIndex, $event)">
+                        @for (field of fields; track field) { <option [value]="field">{{ (field || 'Unassigned') | uiText }}</option> }
+                      </select>
+                    </label>
+                    @if (fieldFor(file.id, column.columnIndex) === 'type') {
+                      @for (value of column.typeValues; track value.sourceValue) {
+                        <label>{{ value.sourceValue || ('Empty CSV value' | uiText) }}
+                          <select [ngModel]="typeFor(file.id, column.columnIndex, value.sourceValue)"
+                            (ngModelChange)="mapType(file.id, column.columnIndex, value.sourceValue, $event)">
+                            <option value="">{{ 'Detect automatically' | uiText }}</option>
+                            @for (kind of bookingTypes; track kind) { <option [value]="kind">{{ kind | uiText }}</option> }
+                          </select>
+                        </label>
+                      }
+                    }
+                  }
+                  <label>{{ 'Meaning of the amount column' | uiText }}
+                    <select [disabled]="busy()" [ngModel]="fileDecision(file.id).amountSemantics ?? ''" (ngModelChange)="editFile(file.id, {amountSemantics: $event || undefined})">
+                      <option value="">{{ 'Detect automatically' | uiText }}</option>
+                      <option value="AMOUNT_IS_FINAL">{{ 'After fees and taxes' | uiText }}</option>
+                      <option value="AMOUNT_EXCLUDES_CHARGES">{{ 'Before fees and taxes' | uiText }}</option>
+                    </select>
+                  </label>
+                </div>
+              </details>
+            }
+            }
+            @if (fileStatus(file.id)?.issues?.length) { <ul class="issue">@for (issue of fileStatus(file.id)?.issues; track $index) { <li>{{ issue | uiText }}</li> }</ul> }
+            @if (file.pdf || file.lines.length) {
+              <details>
+                <summary>{{ 'Source details' | uiText }}</summary>
+                <app-reconciliation-source-lines [file]="file" />
+              </details>
+            }
+          </details>
+        }
+      </div>
+      <div class="actions">
+        <button type="button" [disabled]="busy() || !changedFiles.size" (click)="updateFiles()">{{ 'Update file assignments' | uiText }}</button>
+        @if (hasUnreviewedFiles() && provider()?.enabled && !disclosure()) {
+          <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="showDisclosure()">{{ 'Retry AI analysis' | uiText }}</button>
+        }
+        @if (sentExcerpts()) {
+          <button type="button" [disabled]="busy()" (click)="showSentExcerpts()">{{ 'View sent excerpts' | uiText }}</button>
+        }
+        @if (!importOnly()) {
+          <button type="button" [disabled]="busy()" (click)="cancel()">{{ 'Cancel run' | uiText }}</button>
+        }
+      </div>
+      @if (disclosure(); as pending) {
+        <div class="disclosure">
+          <h3>{{ (pending.readOnly ? 'Sent data' : 'Data for AI analysis') | uiText }}</h3>
+          @if (importOnly() && !pending.readOnly) {
+            <p>{{ 'Confirm the recipient before sending the excerpts and portfolio details.' | uiText }}</p>
+          }
+          <p>{{ 'Recipient' | uiText }} · <code>{{ pending.data.recipient }}</code></p>
+          <div class="source-lines">
+            @for (excerpt of pending.data.excerpts; track $index) {
+              <p><b>{{ evidence(excerpt) }}</b> · {{ excerpt.text }}
+                @if (excerpt.issue) {
+                  <br>{{ excerpt.issue }}
+                }
+              </p>
+            }
+            @for (owner of pending.data.owners; track owner.id) {
+              <p>{{ owner.kind }} · {{ owner.label }} {{ owner.currency }} · {{ owner.id }}</p>
+            }
+          </div>
+          <div class="actions">
+            @if (!pending.readOnly) {
+              @if (!importOnly()) {
+                <p>{{ 'This also authorizes automatic review of masked booking rows by the same provider.' | uiText }}</p>
+              }
+              <button pButton type="button" [disabled]="busy()" (click)="send()">{{ 'Analyze with AI' | uiText }}</button>
+            }
+            <button type="button" (click)="disclosure.set(null)">{{ (pending.readOnly ? 'Close' : 'Cancel') | uiText }}</button>
+          </div>
+        </div>
+      }
+    </ng-template>
+    @if (importOnly()) {
+      <details class="card" [open]="documentsNeedAttention() || !!disclosure()">
+        <summary>{{ 'Documents and assignments' | uiText }}</summary>
+        <ng-container [ngTemplateOutlet]="documentsSection" />
+      </details>
+    } @else {
+      <section class="card">
+        <h2>{{ 'Documents' | uiText }}</h2>
+        <ng-container [ngTemplateOutlet]="documentsSection" />
+      </section>
+    }
+    @if (!importOnly() || documentsNeedAttention()) {
+      <ng-container [ngTemplateOutlet]="proposalSection" />
+    }
+    <ng-template #proposalSection>
+    @if (hasUnreviewedFiles()) {
+      <p role="status">{{ 'The proposal becomes available once the AI has reviewed all readable files.' | uiText }}</p>
+    } @else if (current.proposal; as proposal) {
+      <section class="card">
+        <h2>{{ (importOnly() ? 'Proposed bookings' : 'Review the proposal') | uiText }}</h2>
+        @if (holdingsMatch()) { <p role="status">{{ 'All reported holding quantities match.' | uiText }}</p> }
+        @if (proposal.issues.length) {
+          <ul class="issue" role="status">@for (issue of proposal.issues; track $index) { <li>{{ issue | uiText }}</li> }</ul>
+        }
+        @if (aiMode() && !importOnly()
+          && proposal.reviewAvailable) {
+          <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="showReviewDisclosure()">
+            {{ 'Review all proposed bookings with AI' | uiText }}
+          </button>
+        }
+        @if (sentReview(); as sent) {
+          <button type="button" [disabled]="busy()" (click)="reviewDisclosure.set(sent)">{{ 'View data sent for booking review' | uiText }}</button>
+        }
+        @if (reviewDisclosure(); as reviewData) {
+          <div class="disclosure">
+            <h3>{{ (reviewData === sentReview() ? 'Sent data' : 'Data for the booking review') | uiText }}</h3>
+            <p>{{ 'Recipient' | uiText }} · <code>{{ reviewData.recipient }}</code></p>
+            <p>{{ 'Model' | uiText }} · {{ reviewData.model }}
+              @if (reviewData.strongerModel) { <br>{{ 'Model for unresolved groups' | uiText }} · {{ reviewData.strongerModel }} }
+            </p>
+            <details>
+              <summary>{{ 'Booking groups' | uiText }} · {{ reviewData.groups.length }}</summary>
+              <div class="source-lines">
+                @for (group of reviewData.groups; track group.id) {
+                  @for (row of group.rows; track row.source.fileId + ':' + row.source.line) {
+                    <p><b>{{ evidence(row.source) }}</b><br>{{ row.columns.join(' | ') }}<br>{{ row.cells.join(' | ') }}
+                      @if (row.bookings.length) { <br>{{ row.bookings.join(' / ') }} }
+                    </p>
+                  }
+                }
+              </div>
+            </details>
+            @for (balance of reviewData.balances; track $index) {
+              <p>{{ evidence(balance.source) }} · {{ balance.date }} ·
+                {{ balance.projected | number:'1.2-2' }} → {{ balance.expected | number:'1.2-2' }} {{ balance.currency }}</p>
+            }
+            <div class="actions">
+              @if (reviewData !== sentReview()) {
+                <button class="primary" type="button" [disabled]="busy()" (click)="sendReview()">{{ 'Send for booking review' | uiText }}</button>
+              }
+              <button type="button" (click)="reviewDisclosure.set(null)">{{ (reviewData === sentReview() ? 'Close' : 'Cancel') | uiText }}</button>
+            </div>
+          </div>
+        }
+        <ng-template #evidenceBooking let-entry>
+          <div class="evidence-booking">
+            @if (entry.booking; as booking) {
+              <p>
+                <strong>{{ entry.owner }} · {{ booking.type | uiCode }}</strong>
+                <span> · {{ booking.dateTime.slice(0, 10) | uiDate }} · {{ displayedMoney(entry.amount) | uiMoney }}</span>
+                @if (entry.existing) { <small>{{ 'Existing booking' | uiText }}</small> }
+              </p>
+              @if (booking.note) { <p class="booking-note">{{ booking.note }}</p> }
+            } @else {
+              <p>{{ 'No booking for this statement row' | uiText }}</p>
+            }
+            @if (entry.source; as source) {
+              @if (entry.sourceText) {
+                <details class="booking-source">
+                  <summary>{{ evidence(source) }}</summary>
+                  <p class="booking-note">{{ entry.sourceText }}</p>
+                </details>
+              } @else {
+                <a [href]="'#reconciliation-file-' + source.fileId">{{ evidence(source) }}</a>
+              }
+            }
+          </div>
+        </ng-template>
+        @if (proposal.transfers?.length) {
+          <h3>{{ 'Account transfers' | uiText }}</h3>
+          @for (candidate of proposal.transfers; track candidate.id) {
+            <article class="disclosure transfer-review">
+              <h4>{{ candidate.withdrawal.owner }} → {{ candidate.deposit.owner }}</h4>
+              <div class="transfer-bookings">
+                <ng-container [ngTemplateOutlet]="evidenceBooking" [ngTemplateOutletContext]="{ $implicit: candidate.withdrawal }" />
+                <ng-container [ngTemplateOutlet]="evidenceBooking" [ngTemplateOutletContext]="{ $implicit: candidate.deposit }" />
+              </div>
+              <p>
+                @for (reason of candidate.reasons; track reason) {
+                  {{ reason | uiText }}{{ $last ? '' : ' · ' }}
+                }
+              </p>
+              @if (candidate.automatic) {
+                <p>{{ 'Transfer included automatically' | uiText }}</p>
+              } @else if (!candidate.available) {
+                <p>{{ 'One of these bookings belongs to another transfer in the preview.' | uiText }}</p>
+              }
+              <button type="button" [disabled]="!candidate.available || busy() || changedFiles.size > 0"
+                (click)="selectTransfer(candidate)">
+                {{ (candidate.selected ? 'Undo transfer link' : 'Link as account transfer') | uiText }}
+              </button>
+            </article>
+          }
+        }
+        @if (proposal.review; as review) {
+          <h3>{{ 'Booking review' | uiText }}</h3>
+          <p>{{ 'Reviewed groups' | uiText }} · {{ review.reviewedGroups }}
+            @if (review.escalatedGroups) { · {{ 'Escalated groups' | uiText }} · {{ review.escalatedGroups }} }
+            @if (review.failedGroups) { · {{ 'Failed review requests left groups open' | uiText }} · {{ review.failedGroups }} }
+          </p>
+          @if (!review.findings.length && !review.failedGroups) {
+            <p>{{ 'No booking conflicts found.' | uiText }}</p>
+          }
+          @for (finding of review.findings; track $index) {
+            <div class="disclosure">
+              <h4>{{ reviewLabel(finding.interpretation) | uiText }}</h4>
+              @for (entry of finding.bookings; track $index) {
+                <ng-container [ngTemplateOutlet]="evidenceBooking" [ngTemplateOutletContext]="{ $implicit: entry }" />
+              }
+              @if (finding.appliedAutomatically) {
+                <p>{{ 'Verified correction included in the proposal.' | uiText }}</p>
+              }
+              @for (alternative of finding.alternatives; track alternative.id) {
+                <div>
+                  <p>{{ (alternative.existing ? 'Remove existing booking' : 'Set proposed booking aside') | uiText }} · {{ evidence(alternative.omitted) }}
+                    @for (comparison of alternative.comparisons; track $index) {
+                      <br>{{ comparison.owner }} · {{ comparison.date }} ·
+                      {{ comparison.before | number:'1.2-2' }} → {{ comparison.after | number:'1.2-2' }} {{ comparison.unit }}
+                      @if (comparison.remaining !== null) {
+                        · {{ 'Remaining difference' | uiText }} {{ comparison.remaining | number:'1.2-2' }} {{ comparison.unit }}
+                      }
+                    }
+                  </p>
+                  <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="selectReview(alternative)">
+                    {{ (alternative.selected ? 'Remove from proposal' : 'Add to proposal') | uiText }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        }
+        @if (proposal.rowResolutions?.length) {
+          <h3>{{ 'Matched statement rows' | uiText }}</h3>
+          <ul>
+            @for (resolution of proposal.rowResolutions; track $index) {
+              <li>{{ resolution.reason | uiText }}
+                @for (source of resolution.sources; track source.fileId + ':' + source.line) {
+                  <span> · {{ evidence(source) }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @for (spinOff of proposal.spinOffs ?? []; track spinOff.source.fileId + ':' + spinOff.source.line) {
+          <div class="disclosure">
+            <h3>{{ 'Spin-off' | uiText }} · {{ spinOff.securityName }}</h3>
+            <p>{{ spinOff.portfolioName }} · {{ spinOff.date }} · +{{ spinOff.shares | number:'1.0-8' }} {{ 'shares' | uiText }}<br>
+              {{ spinOff.isin }} · {{ 'Acquisition cost unknown' | uiText }}<br>
+              {{ evidence({fileId: spinOff.source.fileId, line: 0}) }} · {{ 'Source lines' | uiText }} {{ spinOff.lines.join(', ') }}</p>
+            @if (spinOffApproved(spinOff)) {
+              <p role="status">{{ 'Included in this proposal' | uiText }}</p>
+            } @else {
+              <p>{{ 'Add this position adjustment to apply the full proposal.' | uiText }}</p>
+            }
+            <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="toggleSpinOff(spinOff)">
+              {{ (spinOffApproved(spinOff) ? 'Remove from proposal' : 'Add position adjustment') | uiText }}
+            </button>
+          </div>
+        }
+        @if (proposal.comparisons.length) {
+          <div class="scroll"><table>
+            <thead><tr>
+              <th scope="col">{{ 'Statement' | uiText }}</th><th scope="col">{{ 'Before' | uiText }}</th>
+              <th scope="col">{{ 'After' | uiText }}</th><th scope="col">{{ 'Expected' | uiText }}</th>
+              <th scope="col">{{ 'Remaining difference' | uiText }}</th><th scope="col">{{ 'Evidence' | uiText }}</th>
+            </tr></thead>
+            <tbody>@for (row of proposal.comparisons; track $index) {
+              <tr><th scope="row">{{ row.owner }} @if (row.security) { · {{ row.security }} }<small>{{row.date}} · {{ row.unit | uiText }}</small></th>
+                <td>{{row.before | number:'1.0-8'}}</td><td>{{row.after | number:'1.0-8'}}</td>
+                <td>{{(row.expected | number:'1.0-8') ?? '—'}}</td><td [class.issue]="row.remaining !== null && row.remaining !== 0">{{(row.remaining | number:'1.0-8') ?? '—'}}</td>
+                <td>{{evidence(row.source)}}
+                  @if (row.source && row.remaining && !importOnly() && !proposal.issues.length) {
+                    <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="prepareAdjustment(row)">{{ 'Prepare an explicit adjustment' | uiText }}</button>
+                  }
+                </td></tr>
+            }</tbody>
+          </table></div>
+        }
+        @if (proposal.changes.length) {
+          <ng-template #bookingRow let-row="row" let-booking="booking" let-amounts="amounts" let-state="state">
+            <tr>
+              <td>{{ booking.dateTime.slice(0, 10) | uiDate }}</td>
+              <td>
+                <strong>{{ booking.type | uiCode }}</strong>
+                @if (securityName(booking); as name) { <small>{{ name }}</small> }
+                @if (Number(booking.shares)) {
+                  <small>{{ 'Shares' | uiText }} {{ booking.shares | number:'1.0-8' }}</small>
+                }
+              </td>
+              <td>{{ row.owner }}</td>
+              <td>{{ state | uiText }}</td>
+              <td class="numeric">{{ displayedMoney(amounts?.gross) | uiMoney }}</td>
+              <td class="numeric">{{ displayedMoney(amounts?.taxes, true) | uiMoney }}</td>
+              <td class="numeric">{{ displayedMoney(amounts?.fees, true) | uiMoney }}</td>
+              <td class="numeric">
+                <strong>{{ (showBookingAmount(booking) ? displayedMoney(amounts?.booked) : null) | uiMoney }}</strong>
+              </td>
+              <td>
+                {{ rowSource(row) }}
+                @if (row.ai) { <small>{{ 'AI used' | uiText }}</small> }
+                @if (booking.note) {
+                  <details class="booking-source">
+                    <summary>{{ 'Note' | uiText }}</summary>
+                    <p>{{ booking.note }}</p>
+                  </details>
+                }
+              </td>
+              <td>
+                @if (booking === row.after && row.amountEditKey; as key) {
+                  <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="openAmountEditor(row)">
+                    {{ 'Edit amounts' | uiText }}
+                  </button>
+                  @if (hasAmountEdit(key)) {
+                    <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="submitAmounts(key)">
+                      {{ 'Reset amount correction' | uiText }}
+                    </button>
+                  }
+                }
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #bookingTable let-rows>
+            <div class="table-frame" tabindex="0" role="region" [attr.aria-label]="'Proposed bookings' | uiText">
+              <table class="proposed-bookings">
+                <thead><tr>
+                  <th scope="col">{{ 'Date' | uiText }}</th>
+                  <th scope="col">{{ 'Booking' | uiText }}</th>
+                  <th scope="col">{{ 'Account / portfolio' | uiText }}</th>
+                  <th scope="col">{{ 'Status' | uiText }}</th>
+                  <th scope="col" class="numeric">{{ 'Gross' | uiText }}</th>
+                  <th scope="col" class="numeric">{{ 'Taxes' | uiText }}</th>
+                  <th scope="col" class="numeric">{{ 'Fees' | uiText }}</th>
+                  <th scope="col" class="numeric">{{ 'Booked amount' | uiText }}</th>
+                  <th scope="col">{{ 'Evidence' | uiText }}</th>
+                  <th scope="col">{{ 'Action' | uiText }}</th>
+                </tr></thead>
+                @for (row of rows; track row.transactionId) {
+                  <tbody>
+                    @if (row.before) {
+                      <ng-container [ngTemplateOutlet]="bookingRow" [ngTemplateOutletContext]="{
+                        row: row, booking: row.before, amounts: row.beforeAmounts, state: row.after ? 'Before' : 'Remove existing booking'
+                      }" />
+                    }
+                    @if (row.after) {
+                      <ng-container [ngTemplateOutlet]="bookingRow" [ngTemplateOutletContext]="{
+                        row: row, booking: row.after, amounts: row.afterAmounts, state: row.before ? 'After' : 'New booking'
+                      }" />
+                    }
+                    @if (amountEditor(); as edit) {
+                      @if (edit.key === row.amountEditKey) {
+                        <tr class="amount-editor"><td colspan="10">
+                          <form (ngSubmit)="submitAmounts()">
+                            <fieldset class="fields" [disabled]="busy() || changedFiles.size > 0">
+                              <legend>{{ 'Edit amounts' | uiText }}</legend>
+                              <label>{{ 'Booked amount' | uiText }}
+                                <input name="booked" inputmode="decimal" required [(ngModel)]="edit.booked">
+                              </label>
+                              <label>{{ 'Taxes' | uiText }}
+                                <input name="taxes" inputmode="decimal" required [(ngModel)]="edit.taxes">
+                              </label>
+                              <label>{{ 'Fees' | uiText }}
+                                <input name="fees" inputmode="decimal" required [(ngModel)]="edit.fees">
+                              </label>
+                              <button type="submit" [disabled]="!edit.booked.trim() || !edit.taxes.trim() || !edit.fees.trim()">
+                                {{ 'Apply to preview' | uiText }}
+                              </button>
+                            </fieldset>
+                            <button type="button" [disabled]="busy()" (click)="amountEditor.set(null)">{{ 'Cancel' | uiText }}</button>
+                          </form>
+                        </td></tr>
+                      }
+                    }
+                  </tbody>
+                }
+              </table>
+            </div>
+          </ng-template>
+          @if (importOnly()) {
+            <app-preview-page [items]="proposal.changes" [label]="'Proposed bookings' | uiText" #bookingsPage>
+              <ng-container [ngTemplateOutlet]="bookingTable" [ngTemplateOutletContext]="{ $implicit: bookingsPage.visible() }" />
+            </app-preview-page>
+          } @else {
+            <ng-container [ngTemplateOutlet]="bookingTable" [ngTemplateOutletContext]="{ $implicit: proposal.changes }" />
+          }
+        } @else if (proposal.issues.length) {
+          <p>{{ 'Resolve the open statement rows before applying changes.' | uiText }}</p>
+        } @else { <p>{{ 'No booking changes in this preview.' | uiText }}</p> }
+        @for (edit of current.amountEdits ?? []; track edit.key) {
+          @if (!hasAmountEditRow(edit.key)) {
+            <p>
+              {{ 'Booking amount correction' | uiText }} · {{ evidence(edit.source) }}
+              <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="submitAmounts(edit.key)">
+                {{ 'Reset amount correction' | uiText }}
+              </button>
+            </p>
+          }
+        }
+        @if (proposal.suggestedActions.length) {
+          <h3>{{ 'Individual PDF suggestions' | uiText }}</h3>
+          <p>{{ 'These suggestions are outside the preview until you add them.' | uiText }}</p>
+          <ul>@for (action of proposal.suggestedActions; track $index) {
+            <li>{{ describe(action.draft ?? null) }} · {{ evidence(action.source) }}
+              <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="stage(action)">{{ 'Add to proposal' | uiText }}</button>
+            </li>
+          }</ul>
+        }
+        @if (!importOnly()) {
+          <div class="actions">
+            <button class="primary" type="button" [disabled]="busy() || !proposal.canConfirm || amountEditor() !== null || changedFiles.size > 0 || (!!disclosure() && !disclosure()?.readOnly)" (click)="save()">{{ 'Apply changes' | uiText }}</button>
+            <button type="button" [disabled]="busy() || changedFiles.size > 0" (click)="refresh()">{{ 'Refresh preview' | uiText }}</button>
+          </div>
+        }
+      </section>
+    }
+
+    </ng-template>
+    <div appActions class="actions">
+      <button pButton severity="secondary" type="button" [disabled]="busy()" (click)="cancel()">
+        {{ (importOnly() ? 'Cancel import' : 'Cancel reconciliation') | uiText }}
+      </button>
+      @if (importOnly() && !hasUnreviewedFiles() && current.proposal; as proposal) {
+        <button pButton type="button" [disabled]="busy() || !proposal.canConfirm || amountEditor() !== null || changedFiles.size > 0 || (!!disclosure() && !disclosure()?.readOnly)"
+          (click)="save()">{{ 'Confirm import' | uiText }}</button>
+      }
+    </div>
+
+    <section class="card" [hidden]="hasUnreviewedFiles()">
+      <details [open]="correctionOpen()">
+        <summary>{{ 'Add a statement value or correction manually' | uiText }}</summary>
+        <fieldset [disabled]="busy() || changedFiles.size > 0">
+          <legend>{{ 'Evidence' | uiText }}</legend>
+          <div class="fields">
+            <label>{{ 'Document' | uiText }}
+              <select [ngModel]="selectedFile()" (ngModelChange)="selectedFile.set($event); sourceLine = 0">
+                @for (file of current.files; track file.id) { <option [value]="file.id">{{file.name}}</option> }
+              </select>
+            </label>
+            <label>{{ 'Source line' | uiText }}
+              <select [(ngModel)]="sourceLine"><option [ngValue]="0">{{ 'Whole document' | uiText }}</option>
+                @for (line of selectedDocument()?.lines; track line.number) { <option [ngValue]="line.number">{{line.number}} · {{line.text.slice(0, 85)}}</option> }
+              </select>
+            </label>
+            <label>{{ 'Date' | uiText }}<input type="date" [(ngModel)]="date"></label>
+          </div>
+          <details>
+            <summary>{{ 'Statement value' | uiText }}</summary>
+            <div class="fields">
+              <label>{{ 'Value type' | uiText }}<select [(ngModel)]="controlKind">
+                <option value="balance">{{ 'Account balance' | uiText }}</option><option value="position">{{ 'Position quantity' | uiText }}</option>
+              </select></label>
+              <ng-container [ngTemplateOutlet]="controlFields" [ngTemplateOutletContext]="{position: controlKind === 'position'}"></ng-container>
+            </div>
+            <button type="button" [disabled]="!date || !controlOwner || !controlValue || (controlKind === 'position' && !controlSecurity)" (click)="addControl()">{{ 'Add statement value' | uiText }}</button>
+          </details>
+          <details [open]="correctionOpen()">
+            <summary>{{ 'Booking or correction' | uiText }}</summary>
+            <div class="fields">
+              <label>{{ 'Action' | uiText }}<select [(ngModel)]="actionKind">
+                @for (kind of (importOnly() ? ['CREATE'] : actions); track kind) { <option [value]="kind">{{kind | uiText}}</option> }
+              </select></label>
+              @if (actionKind === 'CASH_ADJUSTMENT' || actionKind === 'POSITION_ADJUSTMENT') {
+                <ng-container [ngTemplateOutlet]="controlFields" [ngTemplateOutletContext]="{position: actionKind === 'POSITION_ADJUSTMENT'}"></ng-container>
+                @if (actionKind === 'POSITION_ADJUSTMENT') {
+                  <label>{{ 'Name for a new security' | uiText }}<input [(ngModel)]="targetName"></label>
+                  <label>{{ 'Documented acquisition cost, if known' | uiText }}<input inputmode="decimal" [(ngModel)]="cost"></label>
+                }
+              } @else {
+                @if (actionKind !== 'SPLIT' && actionKind !== 'EXCHANGE') {
+                  <label>{{ 'Account' | uiText }}<select [(ngModel)]="ownerId"><option value="">—</option>
+                    @for (a of current.options.accounts; track a.id) { <option [value]="a.id">{{a.name}}</option> }
+                  </select></label>
+                  @if (actionKind === 'LINK_TRANSFER' || bookingType === 'ACCOUNT_TRANSFER') {
+                    <label>{{ 'Counterparty account' | uiText }}<select [(ngModel)]="otherOwnerId"><option value="">—</option>
+                      @for (a of current.options.accounts; track a.id) { <option [value]="a.id">{{a.name}}</option> }
+                    </select></label>
+                  }
+                }
+                @if (actionKind !== 'LINK_TRANSFER') {
+                  <label>{{ 'Portfolio' | uiText }}<select [(ngModel)]="portfolioId"><option value="">—</option>
+                    @for (p of current.options.portfolios; track p.id) { <option [value]="p.id">{{p.name}}</option> }
+                  </select></label>
+                }
+                @if (actionKind === 'EDIT' || actionKind === 'DELETE' || actionKind === 'LINK_TRANSFER') {
+                  <label>{{ 'Existing booking' | uiText }}<select [ngModel]="transactionId" (ngModelChange)="selectBooking($event)"><option value="">—</option>
+                    @for (choice of choices(); track choice.id) { <option [value]="choice.id">{{describe(choice.draft)}}</option> }
+                  </select></label>
+                  <button type="button" (click)="findBookings()">{{ 'Find bookings' | uiText }}</button>
+                  @if (actionKind === 'LINK_TRANSFER') {
+                    <label>{{ 'Counterpart booking' | uiText }}<select [(ngModel)]="counterpartId"><option value="">—</option>
+                      @for (choice of counterpartChoices(); track choice.id) { <option [value]="choice.id">{{describe(choice.draft)}}</option> }
+                    </select></label>
+                    <button type="button" (click)="findBookings(true)">{{ 'Find counterpart bookings' | uiText }}</button>
+                  }
+                }
+                @if (actionKind === 'CREATE' || actionKind === 'EDIT' || actionKind === 'SPLIT' || actionKind === 'EXCHANGE') {
+                  <label>{{ 'Security' | uiText }}<select [(ngModel)]="securityId"><option value="">—</option>
+                    @for (s of current.options.securities; track s.id) { <option [value]="s.id">{{s.name}} {{s.isin}}</option> }
+                  </select></label>
+                }
+                @if (actionKind === 'CREATE' || actionKind === 'EDIT') {
+                  <label>{{ 'Booking type' | uiText }}<select [(ngModel)]="bookingType" [disabled]="actionKind === 'EDIT'">
+                    @for (kind of bookingTypes; track kind) { <option [value]="kind">{{kind | uiText}}</option> }
+                  </select></label>
+                  <label>{{ 'Amount' | uiText }}<input inputmode="decimal" [(ngModel)]="amount"></label>
+                  <label>{{ 'Currency' | uiText }}<input maxlength="3" [(ngModel)]="currency"></label>
+                  <label>{{ 'Shares' | uiText }}<input inputmode="decimal" [(ngModel)]="shares"></label>
+                  <label>{{ 'Fees' | uiText }}<input inputmode="decimal" [(ngModel)]="feeEdit"></label>
+                  <label>{{ 'Taxes' | uiText }}<input inputmode="decimal" [(ngModel)]="taxEdit"></label>
+                  <label>{{ 'Note' | uiText }}<input [(ngModel)]="note"></label>
+                  @if (bookingType === 'PORTFOLIO_TRANSFER') {
+                    <label>{{ 'Target portfolio' | uiText }}<select [(ngModel)]="targetPortfolioId"><option value="">—</option>
+                      @for (p of current.options.portfolios; track p.id) { <option [value]="p.id">{{p.name}}</option> }
+                    </select></label>
+                  }
+                }
+                @if (actionKind === 'SPLIT' || actionKind === 'EXCHANGE') {
+                  <label>{{ 'New shares in ratio' | uiText }}<input inputmode="decimal" [(ngModel)]="numerator"></label>
+                  <label>{{ 'Old shares in ratio' | uiText }}<input inputmode="decimal" [(ngModel)]="denominator"></label>
+                  @if (actionKind === 'SPLIT') {
+                    <label class="check"><input type="checkbox" [(ngModel)]="quotesAlreadyAdjusted">{{ 'Historical prices are already split-adjusted' | uiText }}</label>
+                  } @else {
+                    <label>{{ 'Replacement security' | uiText }}<select [(ngModel)]="targetSecurityId"><option value="">—</option>
+                      @for (s of current.options.securities; track s.id) { <option [value]="s.id">{{s.name}} {{s.isin}}</option> }
+                    </select></label>
+                    @if (!targetSecurityId) {
+                      <label>{{ 'New ISIN' | uiText }}<input [(ngModel)]="targetIsin"></label>
+                      <label>{{ 'Name for a new security' | uiText }}<input [(ngModel)]="targetName"></label>
+                    }
+                    <label>{{ 'Acquisition cost to carry over' | uiText }}<input inputmode="decimal" [(ngModel)]="cost"></label>
+                  }
+                }
+              }
+            </div>
+            <button type="button" [disabled]="!selectedFile()" (click)="addAction()">{{ 'Add to proposal' | uiText }}</button>
+          </details>
+        </fieldset>
+        @if (current.decisions.actions.length || current.decisions.controls.length) {
+          <ul>
+            @for (action of current.decisions.actions; track $index) { <li>{{action.type | uiText}} · {{evidence(action.source)}}
+              <button type="button" [disabled]="busy()" (click)="removeAction($index)">{{ 'Remove' | uiText }}</button></li> }
+            @for (control of current.decisions.controls; track $index) { <li>{{control.expected}} · {{evidence(control.source)}}
+              <button type="button" [disabled]="busy()" (click)="removeControl($index)">{{ 'Remove' | uiText }}</button></li> }
+          </ul>
+        }
+      </details>
+    </section>
+    <ng-template #controlFields let-position="position">
+      <label>{{ (position ? 'Portfolio' : 'Account') | uiText }}
+        <select [(ngModel)]="controlOwner"><option value="">—</option>
+          @for (owner of position ? current.options.portfolios : current.options.accounts; track owner.id) {
+            <option [value]="owner.id">{{owner.name}}</option>
+          }
+        </select>
+      </label>
+      @if (position) {
+        <label>{{ 'ISIN or symbol' | uiText }}<input list="reconciliation-securities" [(ngModel)]="controlSecurity"></label>
+        <datalist id="reconciliation-securities">
+          @for (s of current.options.securities; track s.id) { <option [value]="s.isin || s.tickerSymbol || s.id">{{s.name}}</option> }
+        </datalist>
+      }
+      <label>{{ 'Expected' | uiText }}<input inputmode="decimal" [(ngModel)]="controlValue"></label>
+    </ng-template>
+  }
+</main>

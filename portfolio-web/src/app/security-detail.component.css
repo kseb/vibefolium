@@ -1,0 +1,68 @@
+:host { display: block; }
+.detail-shell { width: min(1440px, 100%); margin: 0 auto; padding: 36px clamp(20px, 5vw, 72px) 80px; }
+.security-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 30px; }
+.eyebrow { margin: 0 0 7px; color: #4c775e; font-size: .74rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 8px; font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -.04em; }
+h2 { margin-bottom: 0; font-size: 1.45rem; }
+.identifiers { margin: 0; color: #647168; }
+.identifiers span { margin: 0 7px; color: #a1aaa4; }
+.header-values { display: grid; grid-template-columns: 1fr 1fr; min-width: min(480px, 48vw); overflow: hidden; border: 1px solid #dce3dd; border-radius: 14px; background: #fff; }
+.header-values article { padding: 20px; }
+.header-values .primary-value { color: #f6faf7; background: #214c36; }
+.header-values span, .header-values small { display: block; color: #718078; font-size: .76rem; }
+.header-values .primary-value span, .header-values .primary-value small { color: #c8dfd0; }
+.header-values strong { display: block; margin: 7px 0; font-size: 1.35rem; }
+.metadata-bar { display: flex; flex-wrap: wrap; gap: 24px; padding: 16px 20px; border: 1px solid #dce3dd; border-radius: 12px; background: #f9fbf9; color: #526159; font-size: .82rem; }
+.metadata-bar span { display: grid; gap: 3px; }
+.metadata-bar strong { color: #7a867e; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; }
+.content-section { margin-top: 44px; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+.section-heading > span { color: #758078; font-size: .82rem; }
+.table-frame { overflow-x: auto; border: 1px solid #dce3dd; border-radius: 14px; background: #fff; box-shadow: 0 8px 25px rgb(36 57 44 / 3%); }
+table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+th, td { padding: 13px 15px; border-bottom: 1px solid #e7ece8; text-align: left; white-space: nowrap; }
+th { color: #738078; background: #f8faf8; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; }
+tbody tr:last-child td { border-bottom: 0; }
+.numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.name-cell { font-weight: 700; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); overflow: hidden; border: 1px solid #dce3dd; border-radius: 14px; background: #fff; }
+.metric-grid article { padding: 18px; border-right: 1px solid #e7ece8; border-bottom: 1px solid #e7ece8; }
+.metric-grid span { display: block; margin-bottom: 8px; color: #718078; font-size: .72rem; font-weight: 700; }
+.metric-grid strong { font-size: 1.04rem; font-variant-numeric: tabular-nums; }
+.transaction-heading { align-items: center; }
+.filter-controls { display: flex; gap: 5px; }
+.filter-controls button { padding: 8px 12px; border: 1px solid #d7dfd9; border-radius: 7px; color: #536158; background: #fff; font-size: .76rem; font-weight: 700; cursor: pointer; }
+.filter-controls button.active { color: #fff; border-color: #285e40; background: #285e40; }
+.type-chip { padding: 4px 7px; border-radius: 5px; color: #356148; background: #eaf2ed; font-size: .7rem; font-weight: 750; }
+.empty-state, .state-panel { padding: 42px 24px; border: 1px dashed #ccd7cf; border-radius: 14px; color: #68756c; text-align: center; }
+.state-panel { margin-top: 60px; }
+.error-panel { border-style: solid; border-color: #e2cec7; background: #fffafa; }
+.error-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+.error-actions a, .error-actions button { padding: 9px 14px; border: 0; border-radius: 7px; color: #fff; background: #285e40; font: inherit; text-decoration: none; cursor: pointer; }
+.spinner { width: 28px; height: 28px; margin: 0 auto 15px; border: 3px solid #dce8df; border-top-color: #367352; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 900px) { .security-header { align-items: stretch; flex-direction: column; } .header-values { min-width: 0; } .metric-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .detail-shell { padding-top: 24px; } .header-values { grid-template-columns: 1fr; } .section-heading, .transaction-heading { align-items: flex-start; flex-direction: column; } .metric-grid { grid-template-columns: 1fr; } }
+
+.period-controls { flex-wrap: wrap; margin-bottom: 16px; }
+
+.edit-security, .editor-actions button, .metadata-editor > button, .correct-quantity { padding: 8px 12px; border: 1px solid #d7dfd9; border-radius: 7px; color: #356148; background: #fff; font: inherit; font-size: .8rem; cursor: pointer; }
+.edit-security { margin: .25rem 0 .75rem; }
+.editor-actions button[type="submit"] { color: #fff; background: #285e40; border-color: #285e40; }
+button:disabled { opacity: .55; cursor: default; }
+.metadata-editor { max-width: 42rem; padding: 1.25rem; margin: 1rem 0; border: 1px solid #cbd5e1; border-radius: .75rem; }
+.metadata-editor h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+.metadata-editor fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.metadata-editor label { display: grid; gap: .35rem; font-size: .85rem; }
+.metadata-editor input { min-width: 0; padding: .6rem; border: 1px solid #94a3b8; border-radius: .35rem; font: inherit; }
+.metadata-editor .quote-pause-toggle { grid-column: 1 / -1; display: flex; align-items: center; gap: .55rem; }
+.quote-pause-toggle input { margin: 0; accent-color: #285e40; }
+.quote-pause-help { grid-column: 1 / -1; margin: 0; }
+.editor-actions { display: flex; gap: .75rem; margin-top: 1rem; }
+.metadata-notice { color: #475569; font-size: .85rem; line-height: 1.5; }
+.edit-error { color: #b91c1c; }
+@media (max-width: 480px) { .metadata-editor fieldset { grid-template-columns: 1fr; } }
+
+/* The dialog supplies the frame and accessible heading. */
+p-dialog .metadata-editor { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }

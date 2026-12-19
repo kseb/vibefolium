@@ -1,0 +1,264 @@
+FinTech Group Bank AG
+Hausbroicher Str. 222
+47877 Willich
+USt-IdNr.: DE 246 786 363
+Kundenservice:
+Tel.: +49 (0)9221 - 0010129
+E-Mail: kunden@flatex.de
+FinTech Group Bank AG -  Rotfeder-Ring 7 - 60327 Frankfurt am Main
+Frankfurt,                04.01.2011
+0000000000000000010017
+Herr 
+Max Mustermann 
+Musterstr. 2 
+54321 Musterhausen
+Kontoauszug Nr:    004/2010                              Seite     1 von     6
+Kontonummer :      0000000000  dazugehörige IBAN:  DE00 0000 0000 0000 0000 00
+Kontowährung:      EUR
+Alter Saldo vom    30.09.2010                     in EUR               106,14+
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+01.10.     01.10.  EINZAHLUNG 4 FLATEX / 0/00010476                  2.000,00+
+01.10.     30.09.  Zinsabschluss   01.07.2010 - 30.09.2010               0,00+
+04.10.     06.10.  Ausführung ORDER Kauf DE000GS3FNF6                1.210,00-
+                   00010499
+04.10.     06.10.  Gebühren Ordernummer 00010500 Transnr                 5,90-
+                   000010260
+05.10.     07.10.  Ausführung ORDER Kauf DE000DE25D33                  330,00-
+                   00010501
+05.10.     07.10.  Gebühren Ordernummer 00010501 Transnr                 5,90-
+                   000010261
+07.10.     11.10.  Ausführung ORDER Kauf DE000TBD1VE7                  220,00-
+                   00010502
+07.10.     11.10.  Ausführung ORDER Kauf DE000TBD1VG2                  324,00-
+                   00010503
+07.10.     11.10.  Ausführung ORDER Verkauf DE000TBD1VG2               405,00+
+                   00010504
+07.10.     11.10.  Ausführung ORDER Kauf DE000TB9J6J2                  403,75-
+                   00010505
+07.10.     11.10.  Gebühren Ordernummer 00010502 Transnr                 5,90-
+                   000010262
+07.10.     11.10.  Gebühren Ordernummer 00010506 Transnr                 5,90-
+                   000010263
+07.10.     11.10.  Gebühren Ordernummer 00010504 Transnr                 5,90-
+                   000010264
+07.10.     11.10.  Gebühren Ordernummer 00010507 Transnr                 5,90-
+                   000010265
+08.10.     08.10.  Opt.-Recht - vorz. KO DE000DE25D33 (mit               1,00+
+                   Restwert)
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Willich  -  Amtsgericht Krefeld  (HRB 10867)
+Vorsitzender des Aufsichtsrats: Dr. Ulrich Ivo von Trotha   -  Vorstand: Dirk Franzmeyer, Michael Heinks
+0000000000010033 00010508
+Kontoauszug Nr:    004/2010                              Seite     2 von     6
+Kontonummer :      0000000000  dazugehörige IBAN:  DE00 0000 0000 0000 0000 00
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+08.10.     12.10.  Ausführung ORDER Verkauf DE000TB9J6J2               467,50+
+                   00010509
+08.10.     12.10.  Gebühren Ordernummer 00010509 Transnr                 5,90-
+                   000010266
+12.10.     14.10.  Ausführung ORDER Kauf DE000TBD1WB1                  440,00-
+                   00010510
+12.10.     14.10.  Ausführung ORDER Verkauf DE000TBD1WB1               660,00+
+                   00010511
+12.10.     14.10.  Gebühren Ordernummer 00010510 Transnr                 5,90-
+                   000010267
+12.10.     14.10.  Gebühren Ordernummer 00010511 Transnr                 5,90-
+                   000010268
+13.10.     13.10.  Ablauf der Optionsfrist DE000TBD1VE7                  1,00+
+                   (mit Restwert)
+13.10.     15.10.  Ausführung ORDER Kauf DE000TBD1WQ9                  649,00-
+                   00010512
+13.10.     18.10.  Ausführung ORDER Verkauf DE000TBD1WQ9               684,40+
+                   00010513
+13.10.     15.10.  Gebühren Ordernummer 00010514 Transnr                 5,90-
+                   000010269
+13.10.     18.10.  Gebühren Ordernummer 00010513 Transnr                 5,90-
+                   000010270
+18.10.     20.10.  Ausführung ORDER Kauf DE000TBD1XH6                  675,00-
+                   00010515
+18.10.     20.10.  Ausführung ORDER Verkauf DE000TBD1XH6               810,00+
+                   00010516
+18.10.     20.10.  Gebühren Ordernummer 00010515 Transnr                 5,90-
+                   000010271
+18.10.     20.10.  Gebühren Ordernummer 00010516 Transnr                 5,90-
+                   000010272
+19.10.     21.10.  Ausführung ORDER Kauf DE000DZ7BNF0                  792,00-
+                   00010517
+19.10.     21.10.  Ausführung ORDER Verkauf DE000DZ7BNF0               864,00+
+                   00010518
+19.10.     21.10.  Gebühren Ordernummer 00010517 Transnr                 5,90-
+                   000010273
+19.10.     21.10.  Gebühren Ordernummer 00010518 Transnr                 6,74-
+                   000010274
+20.10.     22.10.  Ausführung ORDER Kauf DE000DE3K0V1                  855,00-
+                   00010519
+20.10.     22.10.  Ausführung ORDER Verkauf DE000DE3K0V1               937,50+
+                   00010520
+20.10.     22.10.  Gebühren Ordernummer 00010519 Transnr                 5,90-
+                   000010275
+20.10.     22.10.  Gebühren Ordernummer 00010520 Transnr                 5,90-
+                   000010276
+21.10.     25.10.  Ausführung ORDER Kauf DE000TBD1YF8                  927,00-
+                   00010521
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Willich  -  Amtsgericht Krefeld  (HRB 10867)
+Vorsitzender des Aufsichtsrats: Dr. Ulrich Ivo von Trotha   -  Vorstand: Dirk Franzmeyer, Michael Heinks
+Kontoauszug Nr:    004/2010                              Seite     3 von     6
+Kontonummer :      0000000000  dazugehörige IBAN:  DE00 0000 0000 0000 0000 00
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+21.10.     25.10.  Gebühren Ordernummer 00010521 Transnr                 5,90-
+                   000010277
+27.10.     27.10.  Ablauf der Optionsfrist DE000TBD1YF8                545,90+
+                   (mit Restwert)                                             
+27.10.     29.10.  Ausführung ORDER Kauf DE000DE3C2A1                  538,65-
+                   00010522
+27.10.     29.10.  Ausführung ORDER Verkauf DE000DE3C2A1               627,75+
+                   00010523
+27.10.     29.10.  Ausführung ORDER Kauf DE000DE3M5N5                  621,00-
+                   00010524
+27.10.     29.10.  Ausführung ORDER Verkauf DE000DE3M5N5               643,50+
+                   00010525
+27.10.     29.10.  Ausführung ORDER Kauf DE000DE3C2A1                  652,80-
+                   00010526
+27.10.     29.10.  Gebühren Ordernummer 00010522 Transnr                 5,90-
+                   000010278
+27.10.     29.10.  Gebühren Ordernummer 00010523 Transnr                 5,90-
+                   000010279
+27.10.     29.10.  Gebühren Ordernummer 00010524 Transnr                 5,90-
+                   000010280
+27.10.     29.10.  Gebühren Ordernummer 00010527 Transnr                 5,90-
+                   000010281
+27.10.     29.10.  Gebühren Ordernummer 00010526 Transnr                 5,90-
+                   000010282
+28.10.     01.11.  Ausführung ORDER Verkauf DE000DE3C2A1               816,00+
+                   00010528
+28.10.     01.11.  Ausführung ORDER Kauf DE000TBD1ZX8                  787,50-
+                   00010529
+28.10.     01.11.  Ausführung ORDER Verkauf DE000TBD1ZX8               980,00+
+                   00010530
+28.10.     01.11.  Gebühren Ordernummer 00010528 Transnr                 5,90-
+                   000010283
+28.10.     01.11.  Gebühren Ordernummer 00010529 Transnr                 5,90-
+                   000010284
+28.10.     01.11.  Gebühren Ordernummer 00010530 Transnr                 5,90-
+                   000010285
+01.11.     03.11.  Ausführung ORDER Kauf DE000DE3E537                  960,00-
+                   00010531
+01.11.     03.11.  Ausführung ORDER Verkauf DE000DE3E537               990,00+
+                   00010532
+01.11.     03.11.  Gebühren Ordernummer 00010531 Transnr                 5,90-
+                   000010286
+01.11.     03.11.  Gebühren Ordernummer 00010532 Transnr                 5,90-
+                   000010287
+02.11.     04.11.  Ausführung ORDER Kauf DE000DE3P1C4                  977,50-
+                   00010533
+02.11.     04.11.  Ausführung ORDER Verkauf DE000DE3P1C4             1.062,50+
+                   00010534
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Willich  -  Amtsgericht Krefeld  (HRB 10867)
+Vorsitzender des Aufsichtsrats: Dr. Ulrich Ivo von Trotha   -  Vorstand: Dirk Franzmeyer, Michael Heinks
+Kontoauszug Nr:    004/2010                              Seite     4 von     6
+Kontonummer :      0000000000  dazugehörige IBAN:  DE00 0000 0000 0000 0000 00
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+02.11.     04.11.  Gebühren Ordernummer 00010533 Transnr                 5,90-
+                   000010288
+02.11.     04.11.  Gebühren Ordernummer 00010534 Transnr                 5,90-
+                   000010289
+03.11.     05.11.  Ausführung ORDER Kauf DE000TBD21M8                1.052,00-
+                   00010535
+03.11.     05.11.  Ausführung ORDER Verkauf DE000TBD21M8             1.104,60+
+                   00010536
+03.11.     05.11.  Ausführung ORDER Kauf DE000DE25DC8                1.092,00-
+                   00010537
+03.11.     08.11.  Ausführung ORDER Verkauf DE000DE25DC8             1.167,60+
+                   00010538
+03.11.     08.11.  Ausführung ORDER Kauf DE000DE25DC8                1.170,00-
+                   00010539
+03.11.     08.11.  Ausführung ORDER Verkauf DE000DE25DC8             1.251,00+
+                   00010540
+03.11.     08.11.  Ausführung ORDER Kauf DE000DE25DC8                1.261,00-
+                   00010541
+03.11.     05.11.  Gebühren Ordernummer 00010535 Transnr                 5,90-
+                   000010290
+03.11.     05.11.  Gebühren Ordernummer 00010536 Transnr                 5,90-
+                   000010291
+03.11.     05.11.  Gebühren Ordernummer 00010537 Transnr                 5,90-
+                   000010292
+03.11.     08.11.  Gebühren Ordernummer 00010538 Transnr                 5,90-
+                   000010293
+03.11.     08.11.  Gebühren Ordernummer 00010539 Transnr                 5,90-
+                   000010294
+03.11.     08.11.  Gebühren Ordernummer 00010540 Transnr                 5,90-
+                   000010295
+03.11.     08.11.  Gebühren Ordernummer 00010541 Transnr                 5,90-
+                   000010296
+04.11.     08.11.  Ausführung ORDER Verkauf DE000DE25DC8             1.280,40+
+                   00010542
+04.11.     08.11.  Ausführung ORDER Kauf DE000DE25DC8                1.224,50-
+                   00010543
+04.11.     08.11.  Ausführung ORDER Verkauf DE000DE25DC8               759,50+
+                   00010544
+04.11.     08.11.  Ausführung ORDER Kauf DE000DE3R497                  776,00-
+                   00010545
+04.11.     08.11.  Gebühren Ordernummer 00010542 Transnr                 5,90-
+                   000010297
+04.11.     08.11.  Gebühren Ordernummer 00010543 Transnr                 5,90-
+                   000010298
+04.11.     08.11.  Gebühren Ordernummer 00010544 Transnr                 5,90-
+                   000010299
+04.11.     08.11.  Gebühren Ordernummer 00010545 Transnr                 5,90-
+                   000010300
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Willich  -  Amtsgericht Krefeld  (HRB 10867)
+Vorsitzender des Aufsichtsrats: Dr. Ulrich Ivo von Trotha   -  Vorstand: Dirk Franzmeyer, Michael Heinks
+Kontoauszug Nr:    004/2010                              Seite     5 von     6
+Kontonummer :      0000000000  dazugehörige IBAN:  DE00 0000 0000 0000 0000 00
+Buchungs-  Valuta  Buchungstext                                         Betrag
+datum                                                                   in EUR
+11.11.     11.11.  Opt.-Recht - vorz. KO DE000DE3R497 (mit               0,49+
+                   Restwert)
+02.12.     06.12.  Ausführung ORDER Verkauf DE000GS3FNF6               265,00+
+                   00010546
+02.12.     06.12.  Gebühren Ordernummer 00010546 Transnr                 5,90-
+                   000010301
+07.12.     09.12.  Ausführung ORDER Kauf DE000DE32PZ9                  232,00-
+                   00010547
+07.12.     09.12.  Ausführung ORDER Verkauf DE000DE32PZ9               264,00+
+                   00010548
+07.12.     09.12.  Ausführung ORDER Kauf DE000DE320A4                  264,60-
+                   00010549
+07.12.     09.12.  Gebühren Ordernummer 00010547 Transnr                 5,90-
+                   000010302
+07.12.     09.12.  Gebühren Ordernummer 00010548 Transnr                 5,90-
+                   000010303
+07.12.     09.12.  Gebühren Ordernummer 00010549 Transnr                 5,90-
+                   000010304
+14.12.     14.12.  Ablauf der Optionsfrist DE000DB4H085                  0,30+
+                   (mit Restwert)                                             
+14.12.     14.12.  Opt.-Recht - vorz. KO DE000DE320A4 (mit               0,54+
+                   Restwert)
+31.12.     31.12.  Zinsabschluss   01.10.2010 - 31.12.2010               0,20-
+                   Sollzinsen  11,750%         -0,20 EUR                      
+Neuer Saldo 31.12.2010 Nr. 004/2010         Währung EUR                  6,22-
+Der ausgewiesene Kontosaldo kann durch abweichende Wertstellung (Valuta) vom
+wertmäßigen Kontostand abweichen. Die Wertstellung von Buchungen ist auch
+relevant für die Berechnung von Zinsen.
+Bei Geldeingängen aus dem Ausland beachten Sie bitte eventuelle Meldungen nach
+der Außenwirtschaftsverordnung (AWV). Die Deutsche Bundesbank und ihre
+Filialen erteilen dazu gern die notwendigen Auskünfte.
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Willich  -  Amtsgericht Krefeld  (HRB 10867)
+Vorsitzender des Aufsichtsrats: Dr. Ulrich Ivo von Trotha   -  Vorstand: Dirk Franzmeyer, Michael Heinks
+Kontoauszug Nr:    004/2010                              Seite     6 von     6
+Kontonummer :      0000000000  dazugehörige IBAN:  DE00 0000 0000 0000 0000 00
+Beanstandungen  gegen Rechnungsabschlüsse sind unverzüglich und schriftlich zu
+senden an:
+      biw AG
+      Revision
+      Hausbroicher Str. 222
+      47877 Willich.
+Der Abschlusssaldo gilt als genehmigt, wenn ihm nicht innerhalb von 6 Wochen
+ab Zugang schriftlich widersprochen  wird. Zur Fristwahrung genügt die
+rechtzeitige Absendung der Einwendung.
+Für weitergehende Fragen wenden Sie sich bitte an Ihr flatex-Service-Team.
+BLZ 101 308 00 / BIC: BIWBDE33XXX  -  Aktiengesellschaft, Sitz Willich  -  Amtsgericht Krefeld  (HRB 10867)
+Vorsitzender des Aufsichtsrats: Dr. Ulrich Ivo von Trotha   -  Vorstand: Dirk Franzmeyer, Michael Heinks

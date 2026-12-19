@@ -1,0 +1,222 @@
+<main class="status-page">
+  <nav class="back-link">
+    <a routerLink="/"><i class="pi pi-arrow-left" aria-hidden="true"></i>{{ 'My portfolios' | uiText }}</a>
+  </nav>
+  <header class="status-header">
+    <div>
+      <h1>{{ 'System status' | uiText }}</h1>
+      @if (report()?.inventory?.snapshotAt; as snapshotAt) {
+        <p>{{ 'Inventory measured' | uiText }} <time [attr.datetime]="snapshotAt">{{ snapshotAt | uiDate }}</time></p>
+      }
+    </div>
+    <button pButton type="button" severity="secondary" [outlined]="true" [disabled]="loading()" (click)="refresh()">
+      <i class="pi pi-refresh" aria-hidden="true"></i>{{ (loading() ? 'Refreshing…' : 'Refresh') | uiText }}
+    </button>
+  </header>
+
+  @if (failed()) {
+    <p class="notice" role="alert">{{ 'The system status could not be refreshed.' | uiText }}</p>
+  } @else if (!report()) {
+    <p role="status">{{ 'Loading system status…' | uiText }}</p>
+  }
+
+  @if (report(); as status) {
+    @switch (status.inventory.state) {
+      @case ('WAITING') {
+        <p class="notice" role="status">{{ 'Waiting for the first inventory measurement.' | uiText }}</p>
+      }
+      @case ('FAILED') {
+        <p class="notice" role="alert">{{ 'Inventory measurement failed.' | uiText }}</p>
+      }
+      @case ('STALE') {
+        <p class="notice notice-stale" role="status">{{ 'The inventory measurement is out of date.' | uiText }}</p>
+      }
+    }
+    @if (status.inventory.totals; as totals) {
+      <dl class="inventory-grid">
+        <div><dt>{{ 'Local users' | uiText }}</dt><dd>{{ number(totals.users) }}</dd></div>
+        <div><dt>{{ 'Workspaces' | uiText }}</dt><dd>{{ number(totals.workspaces) }}</dd></div>
+        <div><dt>{{ 'Investment portfolios' | uiText }}</dt><dd>{{ number(totals.portfolios) }}</dd></div>
+        <div><dt>{{ 'Securities' | uiText }}</dt><dd>{{ number(totals.securities) }}</dd></div>
+        <div><dt>{{ 'Bookings' | uiText }}</dt><dd>{{ number(totals.transactions) }}</dd></div>
+        <div><dt>{{ 'PostgreSQL database' | uiText }}</dt><dd>{{ bytes(totals.databaseBytes) }}</dd></div>
+      </dl>
+    }
+
+    <section class="status-section" aria-labelledby="quotes-heading">
+      <h2 id="quotes-heading">{{ 'Quote updates' | uiText }}</h2>
+      <p class="section-note">
+        {{ 'Counts since the backend started.' | uiText }}
+        @if (status.quotes.lastScheduledRunAt; as lastRun) {
+          {{ 'Last scheduled refresh finished' | uiText }} <time [attr.datetime]="lastRun">{{ lastRun | uiDate }}</time>
+        }
+      </p>
+      <div class="table-frame" tabindex="0" role="region" aria-labelledby="quotes-heading">
+        <table>
+          <thead><tr>
+            <th scope="col">{{ 'Quote type' | uiText }}</th>
+            <th scope="col" class="numeric">{{ 'Quotes saved' | uiText }}</th>
+            <th scope="col" class="numeric">{{ 'Successful requests' | uiText }}</th>
+            <th scope="col" class="numeric">{{ 'Requests with errors' | uiText }}</th>
+            <th scope="col">{{ 'Last quote request' | uiText }}</th>
+            <th scope="col">{{ 'Last quote saved' | uiText }}</th>
+          </tr></thead>
+          <tbody>
+            @for (activity of status.quotes.activity; track activity.kind) {
+              <tr>
+                <th scope="row">{{ quoteKinds[activity.kind] | uiText }}</th>
+                <td class="numeric">{{ number(activity.stored) }}</td>
+                <td class="numeric">{{ number(activity.succeeded) }}</td>
+                <td class="numeric">{{ number(activity.failed) }}</td>
+                <td>{{ activity.lastAttemptAt | uiDate }}</td>
+                <td>{{ activity.lastStoredAt | uiDate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="quote-issues-heading">{{ 'Recent unresolved quote issues' | uiText }}</h3>
+      @if (status.quotes.issueCount) {
+        <p class="section-note">{{ 'Affected securities' | uiText }} <strong>{{ number(status.quotes.affectedSecurities) }}</strong> ·
+          {{ 'Last 24 hours' | uiText }}
+          @if (status.quotes.issues.length < status.quotes.issueCount) {
+            · {{ 'Showing the latest {{count}} issues.' | uiText:{ count: status.quotes.issues.length } }}
+          }
+        </p>
+        <div class="table-frame" tabindex="0" role="region" aria-labelledby="quote-issues-heading">
+          <table>
+            <thead><tr>
+              <th scope="col">{{ 'Security' | uiText }}</th>
+              <th scope="col">{{ 'Workspace' | uiText }}</th>
+              <th scope="col">{{ 'Quote type' | uiText }}</th>
+              <th scope="col">{{ 'Problem' | uiText }}</th>
+              <th scope="col">{{ 'Last known quote date' | uiText }}</th>
+              <th scope="col">{{ 'Last error' | uiText }}</th>
+            </tr></thead>
+            <tbody>
+              @for (issue of status.quotes.issues; track $index) {
+                <tr>
+                  <th scope="row">{{ issue.security }} @if (issue.ticker) { <span class="quote-detail">{{ issue.ticker }}</span> }</th>
+                  <td>{{ issue.workspace }}</td>
+                  <td>{{ quoteKinds[issue.kind] | uiText }} <span class="quote-detail">{{ quoteSources[issue.source] | uiText }}</span></td>
+                  <td>{{ quoteProblems[issue.problem] | uiText }}</td>
+                  <td>{{ issue.lastPriceDate | uiDate }}</td>
+                  <td>{{ issue.failedAt | uiDate }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="section-note">{{ 'No unresolved quote issues recorded in the last 24 hours.' | uiText }}</p>
+      }
+    </section>
+
+    <section class="status-section" aria-labelledby="cleanup-heading">
+      <h2 id="cleanup-heading">{{ 'Cleanup jobs' | uiText }}</h2>
+      <div class="table-frame" tabindex="0" role="region" aria-labelledby="cleanup-heading">
+        <table>
+          <thead><tr>
+            <th scope="col">{{ 'Job' | uiText }}</th>
+            <th scope="col">{{ 'Status' | uiText }}</th>
+            <th scope="col">{{ 'Last run' | uiText }}</th>
+            <th scope="col">{{ 'Last success' | uiText }}</th>
+            <th scope="col" class="numeric">{{ 'Duration' | uiText }}</th>
+            <th scope="col" class="numeric">{{ 'Removed' | uiText }}</th>
+            <th scope="col" class="numeric">{{ 'Errors' | uiText }}</th>
+          </tr></thead>
+          <tbody>
+            @for (job of status.jobs; track job.job) {
+              <tr>
+                <th scope="row">{{ jobNames[job.job] | uiText }}</th>
+                <td><span class="job-state" [attr.data-state]="job.state">{{ jobStates[job.state] | uiText }}</span></td>
+                <td>
+                  @if (job.lastFinishedAt; as finishedAt) {
+                    <time [attr.datetime]="finishedAt">{{ finishedAt | uiDate }}</time>
+                  } @else { — }
+                </td>
+                <td>
+                  @if (job.lastSuccessAt; as successAt) {
+                    <time [attr.datetime]="successAt">{{ successAt | uiDate }}</time>
+                  } @else { — }
+                </td>
+                <td class="numeric">{{ duration(job.durationMs) }}</td>
+                <td class="numeric">{{ number(job.removed) }}</td>
+                <td class="numeric">{{ number(job.errors) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="status-section" aria-labelledby="users-heading">
+      <h2 id="users-heading">{{ 'Local users' | uiText }}</h2>
+      <p class="section-note">{{ 'Estimated data size is based on the workspace’s PostgreSQL rows.' | uiText }}</p>
+      <div class="user-list">
+        @for (user of status.inventory.users; track user.id) {
+          <details>
+            <summary>
+              <span class="identity">
+                <strong>{{ user.displayName }}</strong>
+                @if (user.email) { <span>{{ user.email }}</span> }
+              </span>
+              <span class="user-stat">{{ 'Workspaces' | uiText }} <strong>{{ number(user.workspaces.length) }}</strong></span>
+              @if (user.counts; as counts) {
+                <span class="user-stat">{{ 'Bookings' | uiText }} <strong>{{ number(counts.transactions) }}</strong></span>
+                <span class="user-stat">{{ 'Estimated data size' | uiText }} <strong>{{ bytes(counts.estimatedBytes) }}</strong></span>
+              } @else {
+                <span class="user-stat">{{ 'Not measured yet' | uiText }}</span>
+              }
+            </summary>
+            <div class="user-details">
+              <p>{{ 'Last sign-in' | uiText }} <time [attr.datetime]="user.lastLoginAt">{{ user.lastLoginAt | uiDate }}</time></p>
+              @if (user.missingSince; as missingSince) {
+                <p>{{ 'Deletion pending since' | uiText }} <time [attr.datetime]="missingSince">{{ missingSince | uiDate }}</time></p>
+              }
+              @if (user.counts; as counts) {
+                <p class="account-counts">
+                  <span>{{ 'Investment portfolios' | uiText }} <strong>{{ number(counts.portfolios) }}</strong></span>
+                  <span>{{ 'Securities' | uiText }} <strong>{{ number(counts.securities) }}</strong></span>
+                </p>
+              }
+              @if (user.workspaces.length) {
+                <div class="table-frame" tabindex="0" role="region" [attr.aria-label]="'Workspaces' | uiText">
+                  <table>
+                    <thead><tr>
+                      <th scope="col">{{ 'Workspace' | uiText }}</th>
+                      <th scope="col" class="numeric">{{ 'Investment portfolios' | uiText }}</th>
+                      <th scope="col" class="numeric">{{ 'Securities' | uiText }}</th>
+                      <th scope="col" class="numeric">{{ 'Bookings' | uiText }}</th>
+                      <th scope="col" class="numeric">{{ 'Estimated data size' | uiText }}</th>
+                    </tr></thead>
+                    <tbody>
+                      @for (workspace of user.workspaces; track workspace.id) {
+                        <tr>
+                          <th scope="row">{{ workspace.name }}</th>
+                          @if (workspace.counts; as counts) {
+                            <td class="numeric">{{ number(counts.portfolios) }}</td>
+                            <td class="numeric">{{ number(counts.securities) }}</td>
+                            <td class="numeric">{{ number(counts.transactions) }}</td>
+                            <td class="numeric">{{ bytes(counts.estimatedBytes) }}</td>
+                          } @else {
+                            <td colspan="4">{{ 'Not measured yet' | uiText }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p>{{ 'No workspaces yet' | uiText }}</p>
+              }
+            </div>
+          </details>
+        } @empty {
+          <p>{{ 'No local users' | uiText }}</p>
+        }
+      </div>
+    </section>
+  }
+</main>

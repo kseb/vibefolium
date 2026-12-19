@@ -1,0 +1,43 @@
+PDFBox Version: 1.8.17
+Portfolio Performance Version: 0.68.4
+-----------------------------------------
+Kontakt Personalbank
+Telefon 0844 850 820
+E-Mail personalbank@zkb.ch
+Adresse Bahnhofstrasse 9
+8001 Zürich
+Briefadresse Postfach, 8010 Zürich
+Clearing-Nr. 700
+BIC (SWIFT) ZKBKCHZZ80A
+UID CHE-123.456.789 MWST
+Konto-Nr. 0000-0000.901
+IBAN CH00 0000 0000 0000 00000 1
+Produkt ZKB Kontokorrent Fremdwährung
+Lautend auf Max Muster
+Depot-Nr. 0-0000-00000000
+Produkt ZKB Wertschriftendepot
+Lautend auf Max Muster
+Zürich, 24. Januar 2024
+Ertragsabrechnung (Eingang vorbehalten)
+Abwicklungs-Nr. 000011164 / Buchungstag 24.01.2024
+Stück 930 Shs USD iShares PLC - iShares MSCI Japan UCITS ETF USD (Dist)
+Valor 1965564 / ISIN IE00B02KXH56
+Dividendensatz USD 0.1066
+Ex-Tag 11.01.2024
+Zahlbar 24.01.2024
+USD
+Bruttobetrag 99.14
+Total zu Ihren Gunsten Valuta 24.01.2024 99.14
+Freundliche Grüsse
+Zürcher Kantonalbank
+Ohne manuelle Ergänzung
+gültig ohne Unterschrift
+ANAMHKENFKCNFPAJGKAJDNELELHJGNGNEIGK
+AJCJFIGDAKKPNANJJKAEJKIMIIFOPOJHEBLK
+AMJPMBPEIKEHIIIEFKAOIDJBIPDCJDMEGOKK OY4005 3.606.972-4 18359
+ADKCKNCGGDGKFFOBBKAAOAKLFGPFNFCINJHK
+ADBKJDAKIDJLADICBKALIDBCILAKIKACBLAK 000000000000000000000000010010 - Zürcher Kantonalbank
+ACAJPCMECJJOMMNDPKAGJIPAIGHFOLLGMJHK
+ACDHCOBMOFEICIKPDKADIFHMMIOPNIKHLBJK
+AGLHJFLKLPDGHONMLKADGCGBDFJPFBLBCPNK 00000010345 1/1
+AIKAACIGKIOMCIMIMKACAMAMGKACCOCGMEGK

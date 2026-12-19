@@ -1,0 +1,97 @@
+name: Publish vibefolium images
+
+on:
+  push:
+    branches: [main]
+    tags: ['vibefolium/image-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: vibefolium-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'kseb/vibefolium' && !github.event.deleted
+      && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    uses: ./.github/workflows/vibefolium-ci.yml
+    with:
+      export-images: true
+
+  publish:
+    needs: build
+    outputs:
+      snapshot-tag: ${{ steps.snapshot.outputs.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '*-image'
+          merge-multiple: true
+      - name: Push the tested images to GHCR
+        id: images
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker load -i headless.tar.gz
+          docker load -i web.tar.gz
+          commit="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' vibefolium-headless:ci)"
+          tag="${commit:0:12}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for component in headless web; do
+            image="ghcr.io/kseb/vibefolium-$component"
+            docker tag "vibefolium-$component:ci" "$image:$tag"
+            docker push "$image:$tag"
+          done
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+      - name: Update snapshot tags
+        id: snapshot
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.images.outputs.tag }}
+        run: |
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$GITHUB_SHA" != "$main_sha" ]]; then
+            echo "Skipping snapshot update because main has advanced."
+            exit 0
+          fi
+
+          for component in headless web; do
+            image="ghcr.io/kseb/vibefolium-$component"
+            docker tag "$image:$TAG" "$image:snapshot"
+            docker push "$image:snapshot"
+          done
+          printf 'tag=%s\n' "$TAG" >> "$GITHUB_OUTPUT"
+
+  prune-snapshots:
+    needs: publish
+    if: needs.publish.outputs.snapshot-tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test the snapshot retention rules
+        run: python3 -B -m unittest discover -s portfolio-headless/deploy -p 'test_prune_ghcr_snapshots.py'
+      - name: Remove expired snapshot versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SNAPSHOT_TAG: ${{ needs.publish.outputs.snapshot-tag }}
+        run: python3 portfolio-headless/deploy/prune_ghcr_snapshots.py "$GITHUB_REPOSITORY" "$SNAPSHOT_TAG"

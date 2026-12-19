@@ -1,0 +1,173 @@
+<header class="portfolio-topbar">
+  <div class="topbar-inner">
+    <a routerLink="/" class="portfolio-brand">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span>vibefolium</span>
+    </a>
+    <details class="account-menu" #accountMenu (keydown.escape)="accountMenu.open = false; accountSummary.focus()">
+      <summary #accountSummary [attr.aria-label]="'Account menu' | uiText">
+        <i class="pi pi-user" aria-hidden="true"></i>
+        <span>{{ auth.user()?.displayName || ('Account' | uiText) }}</span>
+        <i class="pi pi-angle-down" aria-hidden="true"></i>
+      </summary>
+      <div class="account-panel">
+        <app-language-control />
+        <button pButton severity="secondary" type="button" (click)="logout()">{{ 'Sign out' | uiText }}</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="selection-shell">
+  <header class="selection-header">
+    <h1>{{ 'My portfolios' | uiText }}</h1>
+    <div class="start-actions" appActions>
+      <button pButton #createTrigger type="button" (click)="showAction('create')">
+        <i class="pi pi-plus" aria-hidden="true"></i>{{ 'Create portfolio' | uiText }}
+      </button>
+      <button pButton #importTrigger type="button" severity="secondary" [outlined]="true" (click)="showAction('import')">
+        <i class="pi pi-upload" aria-hidden="true"></i>{{ 'Import file' | uiText }}
+      </button>
+    </div>
+  </header>
+
+  @if (deleteError()) {
+    <div class="action-error" role="alert"><app-ui-error [message]="deleteError()" /></div>
+  }
+  @if (state() === 'loading') {
+    <section appState class="state-panel"><h2>{{ 'Loading portfolios' | uiText }}</h2></section>
+  } @else if (state() === 'error') {
+    <section class="state-panel" role="alert">
+      <h2>{{ 'Portfolios unavailable' | uiText }}</h2>
+      <p>{{ errorMessage() | uiText }}</p>
+      <button pButton type="button" (click)="load()">{{ 'Try again' | uiText }}</button>
+    </section>
+  } @else if (workspaces().length === 0) {
+    <section appState class="state-panel">
+      <i class="pi pi-folder" aria-hidden="true"></i>
+      <h2>{{ 'No portfolios yet' | uiText }}</h2>
+      <p>{{ 'Start with an empty portfolio or open an existing Portfolio Performance file.' | uiText }}</p>
+    </section>
+  } @else {
+    @if (workspaces().length > 5 || search()) {
+      <label class="portfolio-search">
+        <span>{{ 'Search portfolios' | uiText }}</span>
+        <input pInputText type="search" #portfolioSearch [value]="search()" (input)="search.set(portfolioSearch.value)" />
+      </label>
+    }
+    @if (visibleWorkspaces().length === 0) {
+      <section appState class="state-panel">
+        <h2>{{ 'No matching portfolios' | uiText }}</h2>
+        <button pButton type="button" severity="secondary" (click)="search.set('')">{{ 'Clear search' | uiText }}</button>
+      </section>
+    } @else {
+      <section class="document-grid" [attr.aria-label]="'My portfolios' | uiText">
+        @for (workspace of visibleWorkspaces(); track workspace.id) {
+          <article>
+            <a class="portfolio-link" [routerLink]="deletingId() === workspace.id ? null : ['/workspaces', workspace.id, 'overview']"
+              [attr.aria-disabled]="deletingId() === workspace.id || null">
+              <span class="portfolio-icon"><i class="pi pi-briefcase" aria-hidden="true"></i></span>
+              <div class="portfolio-label">
+                <h2>{{ workspace.name }}</h2>
+                <p>{{ workspace.baseCurrency }}
+                  @if (workspace.lastOpenedAt; as openedAt) {
+                    <span class="opened-date"> · {{ 'Last opened' | uiText }} <time [attr.datetime]="openedAt">{{ openedAt | uiDate }}</time></span>
+                  }
+                </p>
+              </div>
+              <i class="pi pi-angle-right" aria-hidden="true"></i>
+            </a>
+            <details class="portfolio-menu" name="portfolio-actions" #portfolioMenu
+              (keydown.escape)="portfolioMenu.open = false; portfolioSummary.focus()">
+              <summary #portfolioSummary [attr.aria-label]="'Actions for {{name}}' | uiText:{ name: workspace.name }">
+                <i class="pi pi-ellipsis-h" aria-hidden="true"></i>
+              </summary>
+              <div class="portfolio-menu-panel">
+                <button pButton type="button" severity="danger" [text]="true" class="danger" [disabled]="deletingId() !== null"
+                  (click)="deleteWorkspace(workspace)">
+                  {{ (deletingId() === workspace.id ? 'Deleting…' : 'Delete portfolio') | uiText }}
+                </button>
+              </div>
+            </details>
+          </article>
+        }
+      </section>
+    }
+  }
+</main>
+
+<p-dialog [visible]="action() === 'create'" (visibleChange)="!$event && closeAction()" (onHide)="createTrigger.focus()"
+  [header]="'Create portfolio' | uiText" [modal]="true" [draggable]="false" [resizable]="false"
+  [closable]="createState() !== 'working'" [closeOnEscape]="createState() !== 'working'" [style]="dialogSize">
+  <ng-template #content>
+    <form class="workspace-form" (submit)="$event.preventDefault(); create(createName, createCurrency)">
+      <label>{{ 'Name' | uiText }}
+        <input pInputText #createName type="text" maxlength="200" required [disabled]="createState() === 'working'" />
+      </label>
+      <label>{{ 'Base currency' | uiText }}
+        <input pInputText #createCurrency type="text" maxlength="3" value="EUR" required
+          [disabled]="createState() === 'working'" autocapitalize="characters" />
+      </label>
+      @if (createError()) {
+        <div class="action-error" role="alert"><app-ui-error [message]="createError()" /></div>
+      }
+      <div class="form-actions" appActions>
+        <button pButton severity="secondary" type="button" [disabled]="createState() === 'working'" (click)="closeAction()">{{ 'Cancel' | uiText }}</button>
+        <button pButton type="submit" [disabled]="createState() === 'working'">
+          {{ (createState() === 'working' ? 'Creating…' : 'Create portfolio') | uiText }}
+        </button>
+      </div>
+    </form>
+  </ng-template>
+</p-dialog>
+
+<p-dialog [visible]="action() === 'import'" (visibleChange)="!$event && closeAction()" (onHide)="importTrigger.focus()"
+  [header]="'Import Portfolio Performance file' | uiText" [modal]="true" [draggable]="false" [resizable]="false"
+  [closable]="importState() !== 'working'" [closeOnEscape]="importState() !== 'working'" [style]="dialogSize">
+  <ng-template #content>
+    @if (importResult(); as result) {
+      <div class="import-result" role="status">
+        <strong><i class="pi pi-check-circle" aria-hidden="true"></i> {{ 'Portfolio imported successfully' | uiText }}</strong>
+        <p>{{ result.workspace.name }}</p>
+        <p>{{ result.validation.accountCount }} {{ 'accounts ·' | uiText }} {{ result.validation.portfolioCount }} {{ 'portfolios ·' | uiText }}
+          {{ result.validation.securityCount }} {{ 'securities ·' | uiText }} {{ result.validation.taxonomyCount }} {{ 'taxonomies' | uiText }}</p>
+        @for (area of result.report.areas; track area.area) {
+          @if (area.status === 'NOT_YET_MIGRATED' && area.sourceItemCount > 0) {
+            <p>{{ area.sourceItemCount }} {{ area.area }} {{ 'are not supported yet.' | uiText }}</p>
+          }
+        }
+        <div class="form-actions" appActions>
+          <button pButton severity="secondary" type="button" (click)="closeAction()">{{ 'Close' | uiText }}</button>
+          <button pButton type="button" (click)="open(result.workspace)">{{ 'Open portfolio' | uiText }}</button>
+        </div>
+      </div>
+    } @else {
+      <form class="workspace-form" (submit)="$event.preventDefault(); importPortfolio(importName, importPassword)">
+        <label class="portfolio-file">
+          <span>{{ 'Portfolio Performance file (.portfolio, .xml, .zip)' | uiText }}</span>
+          <input type="file" [attr.aria-label]="'Choose file' | uiText" accept=".xml,.zip,.portfolio"
+            [disabled]="importState() === 'working'" (change)="selectFile($event)" />
+          @if (selectedFile(); as file) { <strong>{{ file.name }}</strong> }
+        </label>
+        <details class="import-options" [open]="importState() === 'error'">
+          <summary>{{ 'Optional import settings' | uiText }}</summary>
+          <label>{{ 'Portfolio name (optional)' | uiText }}
+            <input pInputText #importName type="text" maxlength="200" [disabled]="importState() === 'working'" />
+          </label>
+          <label>{{ 'Password (encrypted files only)' | uiText }}
+            <input pInputText #importPassword type="password" autocomplete="off" [disabled]="importState() === 'working'" />
+          </label>
+        </details>
+        @if (importError()) {
+          <div class="action-error" role="alert"><app-ui-error [message]="importError()" /></div>
+        }
+        <div class="form-actions" appActions>
+          <button pButton severity="secondary" type="button" [disabled]="importState() === 'working'" (click)="closeAction()">{{ 'Cancel' | uiText }}</button>
+          <button pButton type="submit" [disabled]="!selectedFile() || importState() === 'working'">
+            {{ (importState() === 'working' ? 'Importing and validating…' : 'Import file') | uiText }}
+          </button>
+        </div>
+      </form>
+    }
+  </ng-template>
+</p-dialog>

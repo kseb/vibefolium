@@ -1,0 +1,177 @@
+<section class="preview-panel">
+  <button pButton type="button" (click)="open.set(!open())" [attr.aria-expanded]="open()">{{ ('Rebalance' | uiText) }}</button>
+  @if (open()) {
+    <h2>{{ mode === 'INVEST_NEW_MONEY' ? ('Invest new money' | uiText) : ('Portfolio Performance-style rebalancing preview' | uiText) }}</h2>
+    @if (mode === 'INVEST_NEW_MONEY') {
+      <p>{{ ('Invest new money distributes the entered amount across existing eligible investment vehicles to find a weighted compromise across the selected taxonomy targets. It never recommends selling existing positions.' | uiText) }}</p>
+      <small>{{ ('This webapp optimization uses Portfolio Performance valuations and taxonomy targets.' | uiText) }}</small>
+    }
+    <p>{{ ('This amount is new external cashflow. Existing account cash is already included in the current allocation. Preview only; no portfolio changes are made.' | uiText) }}</p>
+    <form #previewForm="ngForm" (ngSubmit)="calculate()">
+      <label>{{ ('Mode' | uiText) }} <select name="mode" [ngModel]="mode" (ngModelChange)="mode = $event; clearResult()">
+          <option value="INVEST_NEW_MONEY">{{ ('Invest new money' | uiText) }}</option>
+          <option value="FULL_REBALANCE">{{ ('Full rebalance' | uiText) }}</option>
+        </select>
+      </label>
+      <label>{{ ('Amount (' | uiText) }}{{ currency() }})
+        <input pInputText type="number" name="amount" required step="0.01" [min]="mode === 'INVEST_NEW_MONEY' ? 0.01 : null" [ngModel]="amount"
+          (ngModelChange)="amount = $event; clearResult()" />
+      </label>
+      @if (mode === 'INVEST_NEW_MONEY') {
+        <fieldset>
+          <legend>{{ ('Investment candidates' | uiText) }}</legend>
+          @for (policy of candidatePolicies; track policy.value) {
+            <label class="candidate-choice"><input type="radio" name="candidatePolicy" [attr.aria-label]="policy.label | uiText" [value]="policy.value" [ngModel]="candidatePolicy"
+              (ngModelChange)="candidatePolicy = $event; clearResult()" /> {{ policy.label | uiText }}</label>
+          }
+          <small>{{ ('Broad ETFs only avoids individual stocks and narrow sector/thematic funds.' | uiText) }}</small>
+        </fieldset>
+        <fieldset>
+          <legend>{{ ('Consider these targets' | uiText) }}</legend>
+          <small>{{ ('The displayed automatic taxonomy is selected initially. Add other configured targets when you want a joint optimization.' | uiText) }}</small>
+          @for (target of taxonomies; track target.taxonomy) {
+            <div class="target-choice">
+              <label><input type="checkbox" [attr.aria-label]="(target.name | uiText) + (' targets' | uiText)" [name]="'enabled-' + target.taxonomy" [ngModel]="target.enabled"
+                (ngModelChange)="target.enabled = $event; clearResult()" /> {{ target.name | uiText }}</label>
+              <label>{{ ('Priority' | uiText) }} <select [name]="'priority-' + target.taxonomy" [attr.aria-label]="(target.name | uiText) + (' priority' | uiText)"
+                  [disabled]="!target.enabled" [ngModel]="target.priority" (ngModelChange)="target.priority = $event; clearResult()">
+                  <option value="HIGH">{{ ('High' | uiText) }}</option><option value="MEDIUM">{{ ('Medium' | uiText) }}</option><option value="LOW">{{ ('Low' | uiText) }}</option>
+                </select>
+              </label>
+            </div>
+          }
+          @if (geographyOverlap) {
+            <small>{{ ('Country and Region overlap geographically, so using both gives geography more influence.' | uiText) }}</small>
+          }
+        </fieldset>
+      }
+      <button pButton type="submit" [disabled]="pending() || previewForm.invalid">{{ pending() ? ('Calculating…' | uiText) : ('Calculate preview' | uiText) }}</button>
+    </form>
+    @if (mode === 'FULL_REBALANCE') { <small>{{ ('Use zero for a net-zero rebalance or a negative amount for a withdrawal.' | uiText) }}</small> }
+    @if (error()) { <div role="alert"><app-ui-error [message]="error()" /></div> }
+    @if (result(); as preview) {
+      <div aria-live="polite">
+        <p>{{ ('Valuation date:' | uiText) }} {{ preview.valuationDate | uiDate }} {{ ('· Current total:' | uiText) }} {{ money(preview.currentTotalValue) | uiText }}</p>
+        @if (preview.mode === 'INVEST_NEW_MONEY' && preview.optimization; as summary) {
+          @if (summary.candidateUniverse; as universe) {
+            <dl>
+              <div><dt>{{ ('Investment universe' | uiText) }}</dt><dd>{{ candidatePolicyLabel(universe.policy) | uiText }}</dd></div>
+              <div><dt>{{ ('Eligible instruments' | uiText) }}</dt><dd>{{ universe.eligibleCount }} {{ ('of' | uiText) }} {{ universe.evaluatedCount }}</dd></div>
+            </dl>
+          }
+          @for (warning of preview.warnings; track $index) { <p class="notice">{{ warning }}</p> }
+          @if (summary.status !== 'OPTIMIZED') {
+            <p class="notice" role="alert">{{ ('No purchase proposal could be calculated. Check the messages above and the taxonomy\'s assignments, targets and inclusion settings.' | uiText) }}</p>
+          } @else {
+            @if (summary.exactTargetReachable) {
+              <p class="notice">{{ ('This proposal reaches the active configured targets within one cent per classification.' | uiText) }}</p>
+            } @else if ((summary.improvement ?? 0) > 0) {
+              <p class="notice">{{ ('This investment improves the allocation. Some target deviations remain in this proposal.' | uiText) }}</p>
+            } @else {
+              <p class="notice">{{ ('The configured targets are not fully reached with this investment amount and the eligible vehicles. This proposal spends the full budget without reducing existing positions.' | uiText) }}</p>
+            }
+            <dl>
+              <div><dt>{{ ('Requested investment' | uiText) }}</dt><dd>{{ money(preview.requestedAmount) | uiText }}</dd></div>
+              <div><dt>{{ ('Total allocated' | uiText) }}</dt><dd>{{ money(summary.totalAllocated) | uiText }}</dd></div>
+              <div><dt>{{ ('Projected portfolio value' | uiText) }}</dt><dd>{{ money(summary.projectedPortfolioValue) | uiText }}</dd></div>
+              <div><dt>{{ ('Purchases' | uiText) }}</dt><dd>{{ summary.purchaseCount }}</dd></div>
+              <div><dt>{{ ('Residual' | uiText) }}</dt><dd>{{ money(preview.residual) | uiText }}</dd></div>
+            </dl>
+            <h3>{{ ('Recommended purchases' | uiText) }}</h3>
+            <div class="table-frame"><table>
+              <thead><tr><th>{{ ('Investment vehicle' | uiText) }}</th><th>{{ ('Purchase' | uiText) }}</th></tr></thead>
+              <tbody>@for (item of preview.adjustments; track item.investmentVehicleId) {
+                <tr><td>{{ item.name }}<small>{{ item.type === 'ACCOUNT' ? ('Account' | uiText) : ('Security' | uiText) }}</small></td>
+                  <td class="numeric">{{ money(item.adjustment, true) | uiText }}</td></tr>
+              }</tbody>
+              <tfoot><tr><th class="numeric">{{ ('Total' | uiText) }}</th><td class="numeric">{{ money(summary.totalAllocated) | uiText }}</td></tr></tfoot>
+            </table></div>
+            @if (summary.combined; as combined) {
+              <h3>{{ ('Target impact' | uiText) }}</h3>
+              <p>{{ ('This proposal is a weighted compromise. An individual taxonomy may worsen while the combined target fit improves.' | uiText) }}</p>
+              <p>{{ ('Combined objective:' | uiText) }} {{ score(combined.objectiveBefore) }} {{ ('before →' | uiText) }} {{ score(combined.objectiveAfter) }} {{ ('after.
+                Improvement:' | uiText) }} {{ score(combined.improvement) }} ({{ percent(combined.relativeImprovement) }} {{ ('relative). Lower is better.' | uiText) }}</p>
+              <p>{{ ('Deviation is the root mean square of participating category deviations. All percentages use the portfolio total at the corresponding time; PP targets can change with direct assignments or unclassified holdings.' | uiText) }}</p>
+              @for (target of summary.taxonomies; track target.taxonomy) {
+                <h4>{{ target.name | uiText }} · {{ target.priority === 'HIGH' ? ('High' | uiText) : target.priority === 'MEDIUM' ? ('Medium' | uiText) : ('Low' | uiText) }} {{ ('priority' | uiText) }}</h4>
+                @if (target.impact === 'EXCLUDED') {
+                  <p class="notice">{{ ('Excluded:' | uiText) }} {{ target.exclusionReason }}</p>
+                } @else {
+                  <p>{{ ('Before deviation:' | uiText) }} {{ percent(target.errorBefore) }} {{ ('→ After deviation:' | uiText) }} {{ percent(target.errorAfter) }}.
+                    <strong>{{ target.impact === 'IMPROVED' ? ('Improved' | uiText) : target.impact === 'WORSENED' ? ('Worsened' | uiText) : target.impact === 'UNCHANGED' ? ('Unchanged' | uiText) : ('No starting allocation' | uiText) }}</strong>
+                    {{ ('· Improvement:' | uiText) }} {{ percent(target.improvement, true) }} ({{ percent(target.relativeImprovement) }} {{ ('relative).' | uiText) }}</p>
+                  <details><summary>{{ ('Category changes' | uiText) }}</summary>
+                    <div class="table-frame"><table>
+                      <thead><tr><th>{{ ('Classification' | uiText) }}</th><th class="numeric">{{ ('Before' | uiText) }}</th><th>{{ ('Target before' | uiText) }}</th><th class="numeric">{{ ('After' | uiText) }}</th><th>{{ ('Target after' | uiText) }}</th><th>{{ ('Deviation before' | uiText) }}</th><th>{{ ('Deviation after' | uiText) }}</th></tr></thead>
+                      <tbody>@for (item of target.classifications; track item.id) {
+                        <tr><td>{{ item.name | classificationLabel:target.taxonomy }}</td><td class="numeric">{{ percent(item.percentageBefore) }}</td><td class="numeric">{{ percent(item.targetPercentageBefore) }}</td>
+                          <td class="numeric">{{ percent(item.percentageAfter) }}</td><td class="numeric">{{ percent(item.targetPercentageAfter) }}</td>
+                          <td class="numeric">{{ percent(item.deviationBefore, true) }}</td><td class="numeric">{{ percent(item.deviationAfter, true) }}</td></tr>
+                      }</tbody>
+                    </table></div>
+                  </details>
+                }
+              }
+            } @else {
+            <h3>{{ ('Allocation effect' | uiText) }}</h3>
+            <p>{{ ('All percentages use the portfolio total at the corresponding time. Target percentages can change because of direct assignments or unclassified holdings.' | uiText) }}</p>
+            <div class="table-frame"><table>
+              <thead><tr><th>{{ ('Classification' | uiText) }}</th><th class="numeric">{{ ('Before' | uiText) }}</th><th>{{ ('Target before' | uiText) }}</th><th class="numeric">{{ ('After' | uiText) }}</th><th>{{ ('Target after' | uiText) }}</th><th>{{ ('Deviation before' | uiText) }}</th><th>{{ ('Deviation after' | uiText) }}</th></tr></thead>
+              <tbody>@for (item of summary.classifications; track item.id) {
+                <tr><td>{{ item.name | classificationLabel:(managed() ? taxonomyId() : null) }}</td><td class="numeric">{{ percent(item.percentageBefore) }}</td><td class="numeric">{{ percent(item.targetPercentageBefore) }}</td>
+                  <td class="numeric">{{ percent(item.percentageAfter) }}</td><td class="numeric">{{ percent(item.targetPercentageAfter) }}</td>
+                  <td class="numeric">{{ percent(item.deviationBefore, true) }}</td><td class="numeric">{{ percent(item.deviationAfter, true) }}</td></tr>
+              }</tbody>
+            </table></div>
+            <p>{{ ('Allocation error:' | uiText) }} {{ percent(summary.errorBefore) }} {{ ('before →' | uiText) }} {{ percent(summary.errorAfter) }} {{ ('after.
+              Improvement:' | uiText) }} {{ percent(summary.improvement, true) }}{{ ('. Error is the root mean square of classification deviations relative to total portfolio value; lower is better.' | uiText) }}</p>
+            <p>{{ ('Unclassified holdings after investment:' | uiText) }} {{ money(summary.projectedUnassignedValue) | uiText }}.</p>
+            }
+            <small>{{ ('Identical exposure profiles are consolidated only when target fit is preserved. All nonzero purchases are shown, including cents. Monetary preview only; no orders or share quantities.' | uiText) }}</small>
+          }
+          @if (summary.missingEligibleInstruments?.length) {
+            <h3>{{ ('Missing investment exposures' | uiText) }}</h3>
+            <p class="notice">{{ ('Some target exposures cannot be addressed with the currently available' | uiText) }} {{ summary.candidateUniverse?.policy === 'BROAD_ETFS' ? ('broad ETFs' | uiText) : ('eligible instruments' | uiText) }}.</p>
+            <ul>@for (item of summary.missingEligibleInstruments; track item.taxonomyId + ':' + item.classificationId) {
+              <li>{{ item.taxonomy }} · {{ item.classification }}: {{ percent(item.currentWeight) }} {{ ('current /' | uiText) }} {{ percent(item.targetWeight) }} {{ ('target.' | uiText) }}
+                {{ item.reason }}.</li>
+            }</ul>
+          }
+        } @else {
+        @if (preview.containsNegativeAdjustments) {
+          <p class="notice reductions">{{ ('Reaching the configured target with this amount would also require reductions in some positions.' | uiText) }}</p>
+        } @else {
+          <p class="notice">{{ ('All returned adjustments are nonnegative (BUY_ONLY_COMPATIBLE). This describes the PP result; it is not a no-selling optimization or a guarantee that the full amount can be allocated.' | uiText) }}</p>
+        }
+        @if (preview.anyInexact) { <p class="notice">{{ ('Inexact: PP could not satisfy all target constraints. These adjustments are an approximation.' | uiText) }}</p> }
+        @if (preview.anyAmbiguous) { <p class="notice">{{ ('Ambiguous: more than one adjustment distribution can satisfy these constraints. PP shows one solution.' | uiText) }}</p> }
+        @for (warning of preview.warnings; track $index) { <p class="notice">{{ warning }}</p> }
+        <dl>
+          <div><dt>{{ ('Requested investment' | uiText) }}</dt><dd>{{ money(preview.requestedAmount) | uiText }}</dd></div>
+          <div><dt>{{ ('Positive adjustments' | uiText) }}</dt><dd>{{ money(preview.totalPositiveAdjustments, true) | uiText }}</dd></div>
+          <div><dt>{{ ('Negative adjustments' | uiText) }}</dt><dd>{{ money(preview.totalNegativeAdjustments, true) | uiText }}</dd></div>
+          <div><dt>{{ ('Net adjustment' | uiText) }}</dt><dd>{{ money(preview.netAdjustment) | uiText }}</dd></div>
+          <div><dt>{{ ('Residual (requested − net)' | uiText) }}</dt><dd>{{ money(preview.residual, true) | uiText }}</dd></div>
+          <div><dt>{{ ('PP result requires reductions' | uiText) }}</dt><dd>{{ preview.containsNegativeAdjustments ? ('Yes' | uiText) : ('No' | uiText) }}</dd></div>
+        </dl>
+        @if (preview.residual.amount !== 0) {
+          <p class="notice">{{ ('The net adjustment differs from the requested amount. PP\'s rounding or constraints can leave a residual; it has not been redistributed.' | uiText) }}</p>
+        }
+        @if (preview.adjustments.length === 0) {
+          <p>{{ ('No adjustments were returned. Check the taxonomy assignments and rebalancing inclusion settings.' | uiText) }}</p>
+        } @else {
+          <div class="table-frame"><table>
+            <thead><tr><th>{{ ('Investment vehicle' | uiText) }}</th><th>{{ ('Adjustment' | uiText) }}</th><th>{{ ('Status' | uiText) }}</th></tr></thead>
+            <tbody>@for (item of preview.adjustments; track item.investmentVehicleId) {
+              <tr><td>{{ item.name }}<small>{{ item.type === 'ACCOUNT' ? ('Account' | uiText) : ('Security' | uiText) }}</small></td>
+                <td [class.reductions]="item.adjustment.amount < 0">{{ money(item.adjustment, true) | uiText }}</td>
+                <td>{{ item.exact ? ('Exact' | uiText) : ('Inexact' | uiText) }}{{ item.ambiguous ? (' · Ambiguous' | uiText) : '' }}</td></tr>
+            }</tbody>
+          </table></div>
+        }
+        <p>{{ ('Positive adjustments add or invest money; negative adjustments reduce, sell, or withdraw. These are monetary adjustments, not executable orders.' | uiText) }}</p>
+        }
+      </div>
+    }
+  }
+</section>

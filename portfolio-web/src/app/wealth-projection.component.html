@@ -1,0 +1,95 @@
+<main class="projection-page">
+  <header appPageHeader>
+    <div>
+
+      <p class="eyebrow">{{ ('Long-term analysis' | uiText) }}</p>
+      <h1>{{ ('Wealth Projection' | uiText) }}</h1>
+      <p class="subtitle">{{ ('Compare deterministic scenarios for contributions, investment growth, and purchasing power.' | uiText) }}</p>
+    </div>
+    @if (result(); as data) {
+      <div class="as-of">{{ ('PP valuation ·' | uiText) }} {{ data.valuationDate | uiDate }}<br><strong>{{ formatMoney(data.currentPortfolioValue) | uiText }}</strong></div>
+    }
+  </header>
+
+  @if (settingsReady()) {
+  <section class="controls" [attr.aria-label]="('Projection assumptions' | uiText)">
+    <label><span>{{ ('Monthly investment' | uiText) }}</span><div class="input-suffix"><input pInputText type="number" min="0" step="100" [(ngModel)]="monthlyContribution" (change)="updateAssumptions()"><b>{{ result()?.workspaceCurrency ?? '' }}</b></div></label>
+    <label><span>{{ ('Projection horizon' | uiText) }}</span><select [ngModel]="horizonYears" (ngModelChange)="horizonYears = +$event; updateAssumptions()">@for (year of horizons; track year) { <option [value]="year">{{ year }} {{ ('years' | uiText) }}</option> }</select></label>
+    <label><span>{{ ('Inflation' | uiText) }}</span><div class="inline-control"><input type="checkbox" [ngModel]="inflationEnabled" (ngModelChange)="inflationEnabled = $event; updateAssumptions()"><div class="input-suffix"><input pInputText type="number" step="0.1" [disabled]="!inflationEnabled" [(ngModel)]="annualInflationPercent" (change)="updateAssumptions()"><b>%</b></div></div></label>
+    <small>{{ ('Monthly investments are scenario inputs only and are added at each month end. No transactions are created.' | uiText) }}</small>
+  </section>
+
+  <section class="scenario-panel">
+    <div><p class="eyebrow">{{ ('What-if assumptions' | uiText) }}</p><h2>{{ ('Scenarios' | uiText) }}</h2></div>
+    <div class="scenario-list">
+      @for (control of scenarioControls; track control.id) {
+        <article [class.disabled]="!control.selected">
+          <label class="scenario-check"><input type="checkbox" [ngModel]="control.selected" (ngModelChange)="control.selected = $event; updateAssumptions()"><span>{{ control.label | uiText }}</span></label>
+          @if (control.returnMode === 'MANUAL') {
+            <label class="return-input"><input pInputText type="number" step="0.1" min="-99.9" [(ngModel)]="control.annualReturnPercent" [disabled]="!control.selected" (change)="updateAssumptions()"><span>%</span></label>
+          } @else {
+            <strong>{{ formatPercent(scenarioResult(control.id)?.annualReturn ?? null) | uiText }}</strong>
+          }
+          <label class="primary"><input type="radio" name="primary" [value]="control.id" [checked]="primaryScenario === control.id" [disabled]="!control.selected || scenarioResult(control.id)?.available === false" (change)="selectPrimary(control.id)">{{ ('Primary' | uiText) }}</label>
+          @if (scenarioResult(control.id)?.available === false) { <small>{{ scenarioResult(control.id)?.unavailableReason }}</small> }
+        </article>
+      }
+    </div>
+    <p class="disclaimer">{{ ('Historical returns are not a forecast of future returns. Scenarios are deterministic assumptions, not probabilities.' | uiText) }}</p>
+  </section>
+  } @else if (settingsLoadFailed()) {
+    <section class="state error" role="alert">
+      <p>{{ 'Projection settings could not be loaded.' | uiText }}</p>
+      <button pButton type="button" (click)="loadSettings()">{{ 'Try again' | uiText }}</button>
+    </section>
+  } @else {
+    <section class="state" aria-live="polite">{{ 'Loading…' | uiText }}</section>
+  }
+
+  @if (settingsSaveFailed()) {
+    <section class="state error" role="alert">
+      <p>{{ 'Projection settings could not be saved.' | uiText }}</p>
+      <button pButton type="button" (click)="saveSettings()">{{ 'Try again' | uiText }}</button>
+    </section>
+  }
+  @if (loading()) { <section class="state" aria-live="polite">{{ ('Calculating monthly projection…' | uiText) }}</section> }
+  @if (error()) { <section class="state error" role="alert"><strong>{{ ('Projection unavailable' | uiText) }}</strong><p>{{ error() | uiText }}</p></section> }
+
+  @if (result(); as data) {
+    @if (selectedScenario(); as scenario) {
+      @if (scenario.available && headline(); as end) {
+        <section class="headline-grid" [attr.aria-label]="('Primary scenario summary' | uiText)">
+          <article><span>{{ ('Current wealth' | uiText) }}</span><strong>{{ formatMoney(data.currentPortfolioValue) | uiText }}</strong></article>
+          <article><span>{{ ('Monthly investment' | uiText) }}</span><strong>{{ formatMoney(data.monthlyContribution) | uiText }}</strong></article>
+          <article><span>{{ ('Assumed annual return' | uiText) }}</span><strong>{{ formatPercent(scenario.annualReturn) | uiText }}</strong><small>{{ scenario.id }} {{ ('scenario' | uiText) }}</small></article>
+          <article class="accent">
+            <span>{{ 'Projected wealth in {{years}} years' | uiText:{ years: data.horizonYears } }}</span>
+            <strong>{{ formatMoney(end.nominalPortfolioValue) | uiText }}</strong>
+          </article>
+          <article><span>{{ ('Future contributions' | uiText) }}</span><strong>{{ formatMoney(end.futureContributions) | uiText }}</strong></article>
+          <article><span>{{ ('Projected investment growth' | uiText) }}</span><strong>{{ formatMoney(end.investmentGrowth) | uiText }}</strong></article>
+          <article><span>{{ ('Value in today\'s money' | uiText) }}</span><strong>{{ formatMoney(end.inflationAdjustedPortfolioValue) | uiText }}</strong></article>
+        </section>
+
+        <section class="chart-card main-chart">
+          <div class="section-heading"><div><p class="eyebrow">{{ ('Scenario comparison' | uiText) }}</p><h2>{{ ('Projected portfolio value' | uiText) }}</h2></div><div class="toggle"><button pButton type="button" [class.active]="!realChart" (click)="selectChartMode(false)">{{ ('Nominal' | uiText) }}</button><button pButton type="button" [class.active]="realChart" (click)="selectChartMode(true)">{{ ('Today\'s money' | uiText) }}</button></div></div>
+          <app-wealth-projection-chart kind="comparison" [scenarios]="data.scenarios" [real]="realChart" [currency]="data.workspaceCurrency" [locale]="locale" syncGroup="wealth-projection" [label]="('Projected wealth by scenario' | uiText)" />
+        </section>
+
+        <div class="two-column">
+          <section class="chart-card"><p class="eyebrow">{{ ('Primary scenario' | uiText) }}</p><h2>{{ ('Contributions vs growth' | uiText) }}</h2><app-wealth-projection-chart kind="composition" [points]="scenario.points" [currency]="data.workspaceCurrency" [locale]="locale" syncGroup="wealth-projection" [label]="('Wealth composition over time' | uiText)" /></section>
+          <section class="milestones"><p class="eyebrow">{{ ('Primary scenario' | uiText) }}</p><h2>{{ ('Wealth milestones' | uiText) }}</h2><div class="milestone-grid">@for (milestone of scenario.milestones; track milestone.amount.amount) { <article><strong>{{ formatMoney(milestone.amount) | uiText }}</strong><span>{{ milestoneLabel(milestone) | uiText }}</span></article> }</div></section>
+        </div>
+
+        <section class="year-table"><p class="eyebrow">{{ ('Five-year checkpoints' | uiText) }}</p><h2>{{ ('Projection detail' | uiText) }}</h2><div class="table-scroll"><table><thead><tr><th>{{ ('Year' | uiText) }}</th><th>{{ ('Projected wealth' | uiText) }}</th><th>{{ ('Future contributions' | uiText) }}</th><th>{{ ('Investment growth' | uiText) }}</th><th>{{ ('Value in today\'s money' | uiText) }}</th></tr></thead><tbody>@for (point of tablePoints(); track trackPoint($index, point)) { <tr><th>{{ point.year }} {{ ('years' | uiText) }}</th><td class="numeric">{{ formatMoney(point.nominalPortfolioValue) | uiText }}</td><td class="numeric">{{ formatMoney(point.futureContributions) | uiText }}</td><td class="numeric">{{ formatMoney(point.investmentGrowth) | uiText }}</td><td class="numeric">{{ formatMoney(point.inflationAdjustedPortfolioValue) | uiText }}</td></tr> }</tbody></table></div></section>
+      }
+    }
+
+    <section class="history">
+      <div><p class="eyebrow">{{ ('Portfolio Performance reference' | uiText) }}</p><h2>{{ ('Historical performance' | uiText) }}</h2></div>
+      @if (data.historicalPerformance; as history) {
+        <dl><div><dt>{{ ('History start date' | uiText) }}</dt><dd>{{ history.historyStartDate | uiDate }}</dd></div><div><dt>{{ ('Cumulative TTWROR' | uiText) }}</dt><dd>{{ formatPercent(history.cumulativeTtwror) | uiText }}</dd></div><div><dt>{{ ('Annualized TTWROR' | uiText) }}</dt><dd>{{ formatPercent(history.annualizedTtwror) | uiText }}</dd></div><div><dt>{{ ('Annualized IRR' | uiText) }}</dt><dd>{{ formatPercent(history.annualizedIrr) | uiText }}</dd></div></dl>
+      } @else { <p>{{ ('No historical performance is available.' | uiText) }}</p> }
+    </section>
+  }
+</main>

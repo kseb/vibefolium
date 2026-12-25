@@ -14,7 +14,18 @@
   @if (settingsReady()) {
   <section class="controls" [attr.aria-label]="('Projection assumptions' | uiText)">
     <label><span>{{ ('Monthly investment' | uiText) }}</span><div class="input-suffix"><input pInputText type="number" min="0" step="100" [(ngModel)]="monthlyContribution" (change)="updateAssumptions()"><b>{{ result()?.workspaceCurrency ?? '' }}</b></div></label>
-    <label><span>{{ ('Projection horizon' | uiText) }}</span><select [ngModel]="horizonYears" (ngModelChange)="horizonYears = +$event; updateAssumptions()">@for (year of horizons; track year) { <option [value]="year">{{ year }} {{ ('years' | uiText) }}</option> }</select></label>
+    <div>
+      <label class="horizon"><span>{{ 'Projection horizon' | uiText }}</span>
+        <select [ngModel]="targetDate === null ? horizonYears : 'date'" (ngModelChange)="selectHorizon($event)">
+          @for (year of horizons; track year) { <option [value]="year">{{ year }} {{ 'years' | uiText }}</option> }
+          <option value="date">{{ 'Target date' | uiText }}</option>
+        </select>
+      </label>
+      @if (targetDate !== null) {
+        <input pInputText type="date" required [attr.aria-label]="'Target date' | uiText" [min]="minDate" [max]="maxDate"
+          [(ngModel)]="targetDate" (change)="updateAssumptions()">
+      }
+    </div>
     <label><span>{{ ('Inflation' | uiText) }}</span><div class="inline-control"><input type="checkbox" [ngModel]="inflationEnabled" (ngModelChange)="inflationEnabled = $event; updateAssumptions()"><div class="input-suffix"><input pInputText type="number" step="0.1" [disabled]="!inflationEnabled" [(ngModel)]="annualInflationPercent" (change)="updateAssumptions()"><b>%</b></div></div></label>
     <small>{{ ('Monthly investments are scenario inputs only and are added at each month end. No transactions are created.' | uiText) }}</small>
   </section>
@@ -63,7 +74,11 @@
           <article><span>{{ ('Monthly investment' | uiText) }}</span><strong>{{ formatMoney(data.monthlyContribution) | uiText }}</strong></article>
           <article><span>{{ ('Assumed annual return' | uiText) }}</span><strong>{{ formatPercent(scenario.annualReturn) | uiText }}</strong><small>{{ scenario.id }} {{ ('scenario' | uiText) }}</small></article>
           <article class="accent">
-            <span>{{ 'Projected wealth in {{years}} years' | uiText:{ years: data.horizonYears } }}</span>
+            @if (end.year == null) {
+              <span>{{ 'Projected wealth on {{date}}' | uiText:{ date: (end.date | uiDate) } }}</span>
+            } @else {
+              <span>{{ 'Projected wealth in {{years}} years' | uiText:{ years: data.horizonYears } }}</span>
+            }
             <strong>{{ formatMoney(end.nominalPortfolioValue) | uiText }}</strong>
           </article>
           <article><span>{{ ('Future contributions' | uiText) }}</span><strong>{{ formatMoney(end.futureContributions) | uiText }}</strong></article>
@@ -81,7 +96,7 @@
           <section class="milestones"><p class="eyebrow">{{ ('Primary scenario' | uiText) }}</p><h2>{{ ('Wealth milestones' | uiText) }}</h2><div class="milestone-grid">@for (milestone of scenario.milestones; track milestone.amount.amount) { <article><strong>{{ formatMoney(milestone.amount) | uiText }}</strong><span>{{ milestoneLabel(milestone) | uiText }}</span></article> }</div></section>
         </div>
 
-        <section class="year-table"><p class="eyebrow">{{ ('Five-year checkpoints' | uiText) }}</p><h2>{{ ('Projection detail' | uiText) }}</h2><div class="table-scroll"><table><thead><tr><th>{{ ('Year' | uiText) }}</th><th>{{ ('Projected wealth' | uiText) }}</th><th>{{ ('Future contributions' | uiText) }}</th><th>{{ ('Investment growth' | uiText) }}</th><th>{{ ('Value in today\'s money' | uiText) }}</th></tr></thead><tbody>@for (point of tablePoints(); track trackPoint($index, point)) { <tr><th>{{ point.year }} {{ ('years' | uiText) }}</th><td class="numeric">{{ formatMoney(point.nominalPortfolioValue) | uiText }}</td><td class="numeric">{{ formatMoney(point.futureContributions) | uiText }}</td><td class="numeric">{{ formatMoney(point.investmentGrowth) | uiText }}</td><td class="numeric">{{ formatMoney(point.inflationAdjustedPortfolioValue) | uiText }}</td></tr> }</tbody></table></div></section>
+        <section class="year-table"><p class="eyebrow">{{ (end.year == null ? 'Target date' : 'Five-year checkpoints') | uiText }}</p><h2>{{ ('Projection detail' | uiText) }}</h2><div class="table-scroll"><table><thead><tr><th>{{ (end.year == null ? 'Date' : 'Year') | uiText }}</th><th>{{ ('Projected wealth' | uiText) }}</th><th>{{ ('Future contributions' | uiText) }}</th><th>{{ ('Investment growth' | uiText) }}</th><th>{{ ('Value in today\'s money' | uiText) }}</th></tr></thead><tbody>@for (point of tablePoints(); track trackPoint($index, point)) { <tr><th>@if (end.year == null) { {{ point.date | uiDate }} } @else { {{ point.year }} {{ 'years' | uiText }} }</th><td class="numeric">{{ formatMoney(point.nominalPortfolioValue) | uiText }}</td><td class="numeric">{{ formatMoney(point.futureContributions) | uiText }}</td><td class="numeric">{{ formatMoney(point.investmentGrowth) | uiText }}</td><td class="numeric">{{ formatMoney(point.inflationAdjustedPortfolioValue) | uiText }}</td></tr> }</tbody></table></div></section>
       }
     }
 

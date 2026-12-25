@@ -819,6 +819,7 @@ export interface WealthProjectionScenarioRequest {
 export interface WealthProjectionRequest {
   monthlyContribution: number | null;
   horizonYears: number;
+  targetDate?: string | null;
   annualInflation: number | null;
   primaryScenario: string;
   scenarios: WealthProjectionScenarioRequest[];
@@ -827,6 +828,7 @@ export interface WealthProjectionRequest {
 export interface WealthProjectionSettings {
   monthlyContribution: number | null;
   horizonYears: number;
+  targetDate?: string | null;
   inflationEnabled: boolean;
   annualInflationPercent: number | null;
   primaryScenario: string;
@@ -844,7 +846,7 @@ export interface WealthProjectionHistoricalPerformance {
 
 export interface WealthProjectionPoint {
   date: string;
-  year: number;
+  year: number | null;
   nominalPortfolioValue: MoneyValue;
   inflationAdjustedPortfolioValue: MoneyValue;
   currentPortfolioBase: MoneyValue;

@@ -226,6 +226,39 @@ class WealthProjectionServiceTest
                         inflation == null ? null : new BigDecimal(inflation), scenarios[0].id(), List.of(scenarios)));
     }
 
+    @Test
+    void exactDateAccruesPartialMonthsAndOnlyIncludesCompletedMonthEnds()
+    {
+        var result = dated(DATE.plusDays(1));
+        assertThat(result.points()).hasSize(2);
+        var end = result.points().getLast();
+        assertThat(end.date()).isEqualTo(DATE.plusDays(1));
+        assertThat(end.year()).isNull();
+        assertThat(end.futureContributions().amount()).isZero();
+        assertThat(end.nominalPortfolioValue().amount()).isGreaterThan(new BigDecimal("10000"));
+        assertThat(end.inflationAdjustedPortfolioValue().amount()).isEqualByComparingTo("10000");
+        assertThat(dated(LocalDate.of(2026, 8, 31)).points().getLast().futureContributions().amount())
+                        .isEqualByComparingTo("100");
+        var leap = dated(LocalDate.of(2028, 2, 29)).points();
+        assertThat(leap).hasSize(3);
+        assertThat(leap.getLast().futureContributions().amount()).isEqualByComparingTo("1900");
+        assertReconciles(leap.getLast());
+        assertThat(dated(DATE.plusYears(5).withDayOfMonth(31)).points()).hasSize(6);
+    }
+
+    @Test
+    void rejectsExpiredAndExcessiveTargetDates()
+    {
+        for (LocalDate date : List.of(DATE.minusDays(1), DATE, DATE.plusYears(100).plusDays(1)))
+            assertThatThrownBy(() -> dated(date)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private WealthProjectionService.ScenarioResult dated(LocalDate date)
+    {
+        return service.project(inputs("10000"), new WealthProjectionService.Request(new BigDecimal("100"), 0,
+                        new BigDecimal("0.05"), "BASE", List.of(manual("BASE", "0.05")), date)).scenarios().getFirst();
+    }
+
     private static WealthProjectionService.Inputs inputs(String start)
     {
         var history = new WealthProjectionService.HistoricalPerformance(new BigDecimal("0.45"),

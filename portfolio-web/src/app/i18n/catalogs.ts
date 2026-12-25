@@ -1,5 +1,8 @@
 // Each entry contains English and German. Keep transport values and entity names out of this catalog.
 const messages: Record<string, readonly [string, string]> = {
+  "projection_target": ["Target date", "Zieldatum"],
+  "projection_on": ["Projected wealth on {{date}}", "Prognostiziertes Vermögen am {{date}}"],
+  "projection_range": ["Select a future date within 100 years.", "Wähle ein zukünftiges Datum innerhalb der nächsten 100 Jahre."],
   "taxonomy_calculated_values": ["Classification values calculated with Portfolio Performance.", "Klassifizierungswerte, berechnet mit Portfolio Performance."],
   "taxonomy_managed_group": ["Managed by vibefolium", "Von vibefolium verwaltet"],
   "taxonomy_own_group": ["Own classifications", "Eigene Klassifizierungen"],

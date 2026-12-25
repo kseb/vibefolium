@@ -1,4 +1,4 @@
-import { numberFormatter } from './intl-formatters';
+import { dateFormatter, numberFormatter } from './intl-formatters';
 import { I18nService } from './i18n.service';
 import './chart-theme';
 import { Injectable, inject } from '@angular/core';
@@ -46,8 +46,8 @@ export class WealthProjectionChartRenderer {
     currency: string, locale: string, interaction?: ChartInteractionCallbacks): ComparisonChartHandle {
     const configure = (next: WealthProjectionScenario[], nextReal: boolean, nextCurrency: string, nextLocale: string) => {
       const available = next.filter(scenario => scenario.available);
-      const xKeys = available[0]?.points.map(point => String(point.year)) ?? [];
-      const labels = available[0]?.points.map(point => point.year === 0 ? this.i18n.text('Today') : `${point.year} ${this.i18n.text('y')}`) ?? [];
+      const xKeys = available[0]?.points.map(point => point.date) ?? [];
+      const labels = available[0]?.points.map(point => this.pointLabel(point, nextLocale)) ?? [];
       return { configuration: this.lineConfiguration(labels, xKeys, available, nextReal, nextCurrency, nextLocale, interaction), xKeys };
     };
     const initial = configure(scenarios, real, currency, locale);
@@ -71,11 +71,11 @@ export class WealthProjectionChartRenderer {
   private compositionConfiguration(points: WealthProjectionPoint[], currency: string,
     locale: string, interaction?: ChartInteractionCallbacks) {
     const money = this.moneyFormatter(currency, locale);
-    const xKeys = points.map(point => String(point.year));
+    const xKeys = points.map(point => point.date);
     const configuration: ChartConfiguration<'bar', number[], string> = {
       type: 'bar',
       data: {
-        labels: points.map(point => point.year === 0 ? this.i18n.text('Today') : `${point.year} ${this.i18n.text('y')}`),
+        labels: points.map(point => this.pointLabel(point, locale)),
         datasets: [
           { label: this.i18n.text('Current portfolio base'), data: points.map(p => p.currentPortfolioBase.amount), backgroundColor: '#93aa9b' },
           { label: this.i18n.text('Future contributions'), data: points.map(p => p.futureContributions.amount), backgroundColor: '#4f8468' },
@@ -151,6 +151,11 @@ export class WealthProjectionChartRenderer {
   private publishHover(index: number | undefined, xKeys: string[], interaction?: ChartInteractionCallbacks): void {
     if (index === undefined) interaction?.leave();
     else interaction?.hover(xKeys[index]);
+  }
+
+  private pointLabel(point: WealthProjectionPoint, locale: string): string {
+    if (point.year == null) return dateFormatter(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(point.date));
+    return point.year === 0 ? this.i18n.text('Today') : `${point.year} ${this.i18n.text('y')}`;
   }
 
   private moneyFormatter(currency: string, locale: string): (value: number) => string {

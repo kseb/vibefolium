@@ -90,7 +90,7 @@ class AuthenticationWorkspaceIntegrationTest extends PostgresIntegrationTest
         UUID second = importFixture(owner, source, "Projection B");
         String url = "/api/workspaces/{id}/wealth-projection/settings";
         String settings = """
-                        {"monthlyContribution":3500,"horizonYears":25,"inflationEnabled":false,
+                        {"monthlyContribution":3500,"horizonYears":25,"targetDate":"2042-06-15","inflationEnabled":false,
                          "annualInflationPercent":3.5,"primaryScenario":"BASE","realChart":true,
                          "scenarios":{"BASE":{"selected":true,"annualReturnPercent":7},
                                       "CUSTOM":{"selected":false,"annualReturnPercent":9.5}}}
@@ -100,6 +100,14 @@ class AuthenticationWorkspaceIntegrationTest extends PostgresIntegrationTest
         mvc.perform(put(url, first).with(owner).with(csrf()).contentType("application/json").content(settings))
                         .andExpect(status().isNoContent());
         mvc.perform(get(url, first).with(owner)).andExpect(status().isOk()).andExpect(content().json(settings));
+        String projection = """
+                        {"monthlyContribution":3500,"targetDate":"2042-06-15","primaryScenario":"BASE",
+                         "scenarios":[{"id":"BASE","returnMode":"MANUAL","annualReturn":0.07}]}
+                        """;
+        mvc.perform(post("/api/workspaces/{id}/wealth-projection", first).with(owner).with(csrf())
+                        .contentType("application/json").content(projection))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.scenarios[0].points[-1].date").value("2042-06-15"));
         mvc.perform(get(url, second).with(owner)).andExpect(status().isNoContent());
         mvc.perform(get(url, first).with(other)).andExpect(status().isNotFound());
         mvc.perform(put(url, first).with(other).with(csrf()).contentType("application/json").content(settings))

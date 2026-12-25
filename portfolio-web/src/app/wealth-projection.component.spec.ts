@@ -55,6 +55,34 @@ describe('WealthProjectionComponent', () => {
     expect(api.saveWealthProjectionSettings).not.toHaveBeenCalled();
   });
 
+  it('requests and restores a target date and can switch back to years', async () => {
+    const fixture = TestBed.createComponent(WealthProjectionComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const horizon = fixture.nativeElement.querySelector('.controls select') as HTMLSelectElement;
+    horizon.value = 'date';
+    horizon.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const date = fixture.nativeElement.querySelector('input[type=date]') as HTMLInputElement;
+    const projected = projectionFixture();
+    for (const scenario of projected.scenarios) {
+      const end = scenario.points.at(-1);
+      if (end) end.year = null;
+    }
+    api.getWealthProjection.mockReturnValueOnce(of(projected));
+    date.value = '2046-08-31';
+    date.dispatchEvent(new Event('input'));
+    date.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(api.getWealthProjection).toHaveBeenLastCalledWith('workspace-1', expect.objectContaining({ targetDate: date.value }));
+    expect(fixture.nativeElement.textContent).toContain('Projected wealth on');
+    expect(fixture.componentInstance.tablePoints().at(-1)?.date).toBe(date.value);
+    fixture.componentInstance.loadSettings();
+    expect(fixture.componentInstance.targetDate).toBe('2046-08-31');
+    fixture.componentInstance.selectHorizon('10');
+    expect(settings.get('workspace-1')).toMatchObject({ horizonYears: 10, targetDate: null });
+  });
+
   it('saves the controls and restores them when switching portfolios or reopening the page', async () => {
     const fixture = TestBed.createComponent(WealthProjectionComponent);
     fixture.detectChanges();

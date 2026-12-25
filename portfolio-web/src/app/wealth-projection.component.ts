@@ -66,6 +66,15 @@ export class WealthProjectionComponent implements OnDestroy {
 
   monthlyContribution = defaultSettings.monthlyContribution;
   horizonYears = defaultSettings.horizonYears;
+  targetDate: string | null = null;
+  private readonly today = new Date();
+  readonly minDate = this.dateLimit(0, 1);
+  readonly maxDate = this.dateLimit(100, 0);
+
+  private dateLimit(years: number, days: number): string {
+    return new Date(Date.UTC(this.today.getFullYear() + years, this.today.getMonth(), this.today.getDate() + days))
+      .toISOString().slice(0, 10);
+  }
   inflationEnabled = defaultSettings.inflationEnabled;
   annualInflationPercent = defaultSettings.annualInflationPercent;
   primaryScenario = defaultSettings.primaryScenario;
@@ -80,7 +89,7 @@ export class WealthProjectionComponent implements OnDestroy {
   readonly result = signal<WealthProjectionResult | null>(null);
   readonly selectedScenario = computed(() => this.result()?.scenarios.find(s => s.id === this.primaryScenario) ?? null);
   readonly headline = computed(() => this.selectedScenario()?.points.at(-1) ?? null);
-  readonly tablePoints = computed(() => this.selectedScenario()?.points.filter(point => point.year > 0 && point.year % 5 === 0) ?? []);
+  readonly tablePoints = computed(() => this.selectedScenario()?.points.filter(point => point.year == null || (point.year > 0 && point.year % 5 === 0)) ?? []);
   private request?: Subscription;
   private settingsRequest?: Subscription;
   private saveSequence = 0;
@@ -115,6 +124,7 @@ export class WealthProjectionComponent implements OnDestroy {
         const settings = saved ?? defaultSettings;
         this.monthlyContribution = settings.monthlyContribution;
         this.horizonYears = settings.horizonYears;
+        this.targetDate = settings.targetDate ?? null;
         this.inflationEnabled = settings.inflationEnabled;
         this.annualInflationPercent = settings.annualInflationPercent;
         this.primaryScenario = settings.primaryScenario;
@@ -128,6 +138,13 @@ export class WealthProjectionComponent implements OnDestroy {
   }
 
   private refresh(save = false): void {
+    if (this.targetDate !== null && !this.validDate()) {
+      this.request?.unsubscribe();
+      this.loading.set(false);
+      this.result.set(null);
+      this.error.set(this.targetDate ? 'Select a future date within 100 years.' : '');
+      return;
+    }
     const selected = this.scenarioControls.filter(control => control.selected);
     if (selected.length && !selected.some(control => control.id === this.primaryScenario)) {
       this.primaryScenario = selected[0].id;
@@ -144,6 +161,7 @@ export class WealthProjectionComponent implements OnDestroy {
     const request: WealthProjectionRequest = {
       monthlyContribution: this.monthlyContribution,
       horizonYears: this.horizonYears,
+      targetDate: this.targetDate,
       annualInflation: this.inflationEnabled ? (this.annualInflationPercent ?? 0) / 100 : null,
       primaryScenario: this.primaryScenario,
       scenarios: selected.map(control => ({
@@ -165,6 +183,16 @@ export class WealthProjectionComponent implements OnDestroy {
     });
   }
 
+  selectHorizon(value: string): void {
+    this.targetDate = value === 'date' ? '' : null;
+    if (this.targetDate === null) this.horizonYears = Number(value);
+    this.updateAssumptions();
+  }
+
+  private validDate(): boolean {
+    return this.targetDate !== null && this.targetDate >= this.minDate && this.targetDate <= this.maxDate;
+  }
+
   updateAssumptions(): void { this.refresh(true); }
 
   selectPrimary(id: string): void {
@@ -178,10 +206,12 @@ export class WealthProjectionComponent implements OnDestroy {
   }
 
   async saveSettings(): Promise<void> {
+    if (this.targetDate !== null && !this.validDate()) return;
     const sequence = ++this.saveSequence;
     const settings: WealthProjectionSettings = {
       monthlyContribution: this.monthlyContribution,
       horizonYears: this.horizonYears,
+      targetDate: this.targetDate,
       inflationEnabled: this.inflationEnabled,
       annualInflationPercent: this.annualInflationPercent,
       primaryScenario: this.primaryScenario,
@@ -222,5 +252,5 @@ export class WealthProjectionComponent implements OnDestroy {
     return this.result()?.scenarios.find(scenario => scenario.id === id);
   }
 
-  trackPoint(_index: number, point: WealthProjectionPoint): number { return point.year; }
+  trackPoint(_index: number, point: WealthProjectionPoint): string { return point.date; }
 }

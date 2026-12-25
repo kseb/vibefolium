@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -34,8 +35,13 @@ public class WealthProjectionService
     }
 
     public record Request(BigDecimal monthlyContribution, int horizonYears, BigDecimal annualInflation,
-                    String primaryScenario, List<ScenarioRequest> scenarios)
+                    String primaryScenario, List<ScenarioRequest> scenarios, LocalDate targetDate)
     {
+        public Request(BigDecimal monthlyContribution, int horizonYears, BigDecimal annualInflation,
+                        String primaryScenario, List<ScenarioRequest> scenarios)
+        {
+            this(monthlyContribution, horizonYears, annualInflation, primaryScenario, scenarios, null);
+        }
     }
 
     public record Inputs(LocalDate valuationDate, BigDecimal currentPortfolioValue, String workspaceCurrency,
@@ -60,7 +66,7 @@ public class WealthProjectionService
     {
     }
 
-    public record Point(LocalDate date, int year, MoneyValue nominalPortfolioValue,
+    public record Point(LocalDate date, Integer year, MoneyValue nominalPortfolioValue,
                     MoneyValue inflationAdjustedPortfolioValue, MoneyValue currentPortfolioBase,
                     MoneyValue futureContributions, MoneyValue investmentGrowth)
     {
@@ -117,20 +123,35 @@ public class WealthProjectionService
         DEFAULT_MILESTONES.forEach(m -> crossings.put(m, inputs.currentPortfolioValue().compareTo(m) >= 0
                         ? inputs.valuationDate() : null));
 
-        int months = Math.multiplyExact(request.horizonYears(), 12);
-        for (int month = 1; month <= months; month++)
+        // PP provides the valuation, but no forward savings simulation. Preserve the legacy
+        // full-month periods for year presets. Exact dates use actual calendar month ends.
+        LocalDate start = inputs.valuationDate();
+        boolean dated = request.targetDate() != null;
+        LocalDate end = dated ? request.targetDate()
+                        : start.plusYears(request.horizonYears()).with(TemporalAdjusters.lastDayOfMonth());
+        LocalDate date = start;
+        while (date.isBefore(end))
         {
-            // Contributions occur after the month's investment return (end-of-month timing).
-            value = value.multiply(BigDecimal.ONE.add(monthlyReturn), CALCULATION)
-                            .add(request.monthlyContribution(), CALCULATION);
-            contributions = contributions.add(request.monthlyContribution(), CALCULATION);
-            inflationFactor = inflationFactor.multiply(BigDecimal.ONE.add(monthlyInflation), CALCULATION);
-            LocalDate date = inputs.valuationDate().plusMonths(month).with(TemporalAdjusters.lastDayOfMonth());
+            LocalDate previous = date;
+            LocalDate monthEnd = dated ? previous.plusDays(1).with(TemporalAdjusters.lastDayOfMonth())
+                            : previous.plusMonths(1).with(TemporalAdjusters.lastDayOfMonth());
+            date = monthEnd.isAfter(end) ? end : monthEnd;
+            double fraction = dated ? (double) ChronoUnit.DAYS.between(previous, date) / date.lengthOfMonth() : 1;
+            value = value.multiply(periodFactor(monthlyReturn, fraction), CALCULATION);
+            inflationFactor = inflationFactor.multiply(periodFactor(monthlyInflation, fraction), CALCULATION);
+            if (date.equals(monthEnd))
+            {
+                value = value.add(request.monthlyContribution(), CALCULATION);
+                contributions = contributions.add(request.monthlyContribution(), CALCULATION);
+            }
             for (BigDecimal milestone : DEFAULT_MILESTONES)
                 if (crossings.get(milestone) == null && value.compareTo(milestone) >= 0)
                     crossings.put(milestone, date);
-            if (month % 12 == 0)
-                points.add(point(date, month / 12, value, inputs.currentPortfolioValue(), contributions,
+            if (dated && date.equals(end))
+                points.add(point(date, null, value, inputs.currentPortfolioValue(), contributions,
+                                inflationFactor, currency));
+            else if (date.getMonth() == start.getMonth() && date.getYear() > start.getYear())
+                points.add(point(date, date.getYear() - start.getYear(), value, inputs.currentPortfolioValue(), contributions,
                                 inflationFactor, currency));
         }
 
@@ -142,7 +163,7 @@ public class WealthProjectionService
                         List.copyOf(points), milestones);
     }
 
-    private static Point point(LocalDate date, int year, BigDecimal nominal, BigDecimal base,
+    private static Point point(LocalDate date, Integer year, BigDecimal nominal, BigDecimal base,
                     BigDecimal contributions, BigDecimal inflationFactor, String currency)
     {
         BigDecimal roundedNominal = rounded(nominal);
@@ -153,6 +174,12 @@ public class WealthProjectionService
         BigDecimal real = nominal.divide(inflationFactor, CALCULATION);
         return new Point(date, year, money(roundedNominal, currency), money(real, currency),
                         money(roundedBase, currency), money(roundedContributions, currency), money(growth, currency));
+    }
+
+    private static BigDecimal periodFactor(BigDecimal rate, double fraction)
+    {
+        BigDecimal factor = BigDecimal.ONE.add(rate);
+        return fraction == 1 ? factor : BigDecimal.valueOf(Math.pow(factor.doubleValue(), fraction));
     }
 
     static BigDecimal effectiveMonthlyRate(BigDecimal annualRate)
@@ -174,7 +201,13 @@ public class WealthProjectionService
             throw new IllegalArgumentException("Projection request is required");
         if (request.monthlyContribution() == null || request.monthlyContribution().signum() < 0)
             throw new IllegalArgumentException("monthlyContribution must be zero or greater");
-        if (request.horizonYears() <= 0 || request.horizonYears() > 100)
+        if (request.targetDate() != null)
+        {
+            if (!request.targetDate().isAfter(inputs.valuationDate())
+                            || request.targetDate().isAfter(inputs.valuationDate().plusYears(100)))
+                throw new IllegalArgumentException("Select a future date within 100 years.");
+        }
+        else if (request.horizonYears() <= 0 || request.horizonYears() > 100)
             throw new IllegalArgumentException("horizonYears must be between 1 and 100");
         if (request.annualInflation() != null)
             validateRate(request.annualInflation(), "annualInflation");
